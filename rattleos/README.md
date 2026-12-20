@@ -53,9 +53,11 @@ The historical reference package had SHA-256 `c75c191ed4f72429ad49e3bb9c39d5c4b8
 
 Use a separately checked-out candidate at community revision `4e520eef2f93859aea061e858b5d61e2b1b38e5c`. Review the fork changes before running its build tools. The upstream independent bootstrap (no supplied compiler) is documented in [rattle/README.md](../rattle/README.md); it may take several hours and requires substantial RAM. Do not overwrite the old tools.
 
-From your local clone of this repository:
+From your local clone of this repository (if needed, clone it first with `git clone https://github.com/StarryEyedWanderer/RattleOS.git ~/src/RattleOS`). Restore the user-local Rust toolchain path in new terminals:
 
 ```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+cd "$HOME/src/RattleOS"
 git clone --no-checkout https://github.com/openrattleorg/rattle.git "$HOME/src/open-rattle-candidate"
 git -C "$HOME/src/open-rattle-candidate" checkout --detach 4e520eef2f93859aea061e858b5d61e2b1b38e5c
 (cd "$HOME/src/open-rattle-candidate/antt" && rustup target add x86_64-unknown-linux-musl)
@@ -63,7 +65,11 @@ git -C "$HOME/src/open-rattle-candidate" checkout --detach 4e520eef2f93859aea061
 bash rattleos/tools/migration-check.sh "$HOME/src/open-rattle-candidate"
 ```
 
-The candidate probe extracts exact fixtures from our historical scripts, checks two contract schemas/negative cases, builds fresh source theorems/verdicts, tests proof rejection, tries the existing RFX linker without changing its object format identity, demands the exact RFX-P1 image hash, checks the 50 pinned dependencies, and repeats the formal machine-model checks and eight negative cases in isolated bwrap commands. It writes only to a fresh temporary directory. It does not execute any candidate-produced ELF or replace the pinned historical identities. If format/bytes/model/dependency identities differ, it stops for review. A pass is only limited compatibility evidence; broader replays and actual boot tests are still required. The new candidate probe is source-level checked but not yet exercised with a completed community bootstrap.
+The candidate probe extracts exact fixtures from our historical scripts, checks the contract schema and two negative cases, builds fresh source theorems/verdicts, tests proof rejection, tries the existing RFX linker without changing its object format identity, demands the exact RFX-P1 image hash, checks the 50 pinned dependencies, and repeats the formal machine-model checks and eight negative cases in isolated bwrap commands. It writes only to a fresh temporary directory. It does not execute any candidate-produced ELF or replace the pinned historical identities. If format/bytes/model/dependency identities differ, it stops for review. A pass is only limited compatibility evidence; broader replays and actual boot tests are still required. The new candidate probe is source-level checked but not yet exercised with a completed community bootstrap.
+
+## Static repository integrity check
+
+Run `python3 rattleos/tests/check_repository.py` from the repository root. This verifies historical source identities, shell/Python syntax and the fixed 83-byte model image, not mathematical proof soundness. See [ASSURANCE.md](docs/ASSURANCE.md).
 
 ## Upstream
 
