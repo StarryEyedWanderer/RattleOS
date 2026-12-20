@@ -1,0 +1,24 @@
+name: RattleOS static checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'rattleos/**'
+      - '.github/workflows/rattleos-checks.yml'
+  pull_request:
+    paths:
+      - 'rattleos/**'
+      - '.github/workflows/rattleos-checks.yml'
+permissions:
+  contents: read
+jobs:
+  static-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate historical sources and exact fixture
+        run: python3 rattleos/tests/check_repository.py
