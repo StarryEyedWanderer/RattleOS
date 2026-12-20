@@ -45,7 +45,8 @@ verdict() {
       --logic-hashes /out/logic.hashes "${logic[@]}" --stack-size 1048576 --table-space 1048576 "/out/$artifact.theorem"
 }
 echo "[1/4] RCS-1 schema and negative controls"
-box /tool/antt check --no-cache /probe/schema/src | tee "$build/out/schema.log"
+# AnTT writes human-readable check summaries to stderr; retain both streams.
+box /tool/antt check --no-cache /probe/schema/src 2>&1 | tee "$build/out/schema.log"
 grep -Fq '23 declaration(s) admitted, 0 rejected, 0 with holes' "$build/out/schema.log" || fail "Schema verdict changed"
 for n in negative-budget negative-missing; do
     reject "$build/out/$n.log" TypeMismatch /tool/antt check --no-cache "/probe/$n/src"
