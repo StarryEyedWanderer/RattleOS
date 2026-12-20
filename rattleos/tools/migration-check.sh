@@ -73,8 +73,8 @@ reject "$build/out/rfx-negative.log" 'goal does not follow' /tool/rattle theorem
   --crate-name boundedcore --output /out/rejected.theorem --logic-hashes /out/logic.hashes "${logic[@]}" --antt Lib.antt=/probe/Lib.antt /probe/main.rt
 [[ ! -e "$build/out/rejected.theorem" ]] || fail "Invalid RFX theorem artifact exists"
 src="$build/fixtures/rfx"
-python3 "$src/rfx.py" "$build/out/sample.object" "$build/out/sample-linux" "$build/out/rfx" \
-  boundedcore::bounded boundedcore::lower boundedcore::remaining || fail "Object/verdict format or code changed; review required"
+python3 -E -B "$here/tools/candidate-rfx.py" "$src/rfx.py" "$build/out/sample.object" "$build/out/sample-linux" "$build/out/rfx" \
+  || fail "Object/verdict format or code changed; review required"
 printf '%s  %s\n' 7fa86b189c684ed1099cbc4e32f0d184d12589194c7892748fa02fed11e9bc6d "$build/out/rfx/image.bin" | sha256sum -c - || fail "Exact machine image changed; new proof required"
 echo "[3/4] Exact-image machine proof, with pinned dependency hashes"
 src="$build/fixtures/machine"
