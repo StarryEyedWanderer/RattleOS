@@ -22,6 +22,13 @@ The objective is an OS where admitted code is tied to precise, machine-checked s
 
 Demonstrated means the user reported the corresponding conformance runs; it does **not** mean that all code in a milestone has a theorem.
 
+## Active tracking
+
+- [#1 — Qualify the pinned Open Rattle toolchain](https://github.com/StarryEyedWanderer/RattleOS/issues/1) (14.5)
+- [#2 — Verify the boot/loader trust boundary](https://github.com/StarryEyedWanderer/RattleOS/issues/2) (15)
+- [#3 — Generalize the freestanding target and ABI](https://github.com/StarryEyedWanderer/RattleOS/issues/3) (16)
+- [#4 — Reproducible proof replay and QEMU conformance](https://github.com/StarryEyedWanderer/RattleOS/issues/4) (infrastructure)
+
 ## Next milestones (proposed; refine acceptance criteria before implementation)
 
 15. **Verified boot and loader foundation:** define trusted root and explicit hardware/firmware assumptions, verify identity and immutable executable mappings, prove fail-closed control flow of a minimal loader; test tampered and unauthorized input without execution.
