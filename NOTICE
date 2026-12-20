@@ -13,3 +13,8 @@ This is a modified version of Rattle, maintained by the Open Rattle contributors
 (https://github.com/openrattleorg/rattle). It is not affiliated with or endorsed
 by Anthropic PBC. The original files it changes are listed, with the reasons, in
 FORK-CHANGES.md; the details are in this repository's Git history.
+
+RattleOS
+This independent experimental operating-system project extends the Open Rattle
+community fork. OS modifications and proof fixtures are documented under
+rattleos/ and in Git history. No affiliation or endorsement is implied.
