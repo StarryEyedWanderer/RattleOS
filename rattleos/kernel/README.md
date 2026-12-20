@@ -154,7 +154,13 @@ The candidate packaging, relocation/offset binding, negative package
 suite and native/link checks were exercised during authoring with
 historical proof-derived artifacts repackaged under the new development
 profile, not with actual candidate output. The historical build also
-remained byte-identical under matching inputs/tools. Fresh candidate
-kernel replay and QEMU boot remain to be tested on the user's host;
-any difference in the exact audited leaves, package replay, negative
-checks or link/boot requirements stops the build for review.
+remained byte-identical under matching inputs/tools. On 2026-12-20 the
+user reported a successful fresh candidate build and QEMU boot using
+RattleOS revision `4d0018b3a0db1a1c7106420014e5c8478d8d5768`. The
+guest passed the admission conformance tests, returned status 0 and
+updated value 50 for `run charge 100 20 30`, passed `gatetest`, and
+shut down through the success port. See [assurance evidence](../docs/ASSURANCE.md#candidate-kernel-conformance).
+This user-reported run is not independently attested; the generated
+call table, toolchain/checker trust and wider machine correspondence
+still require review. Any difference in exact audited leaves, package
+replay, negative checks or link/boot requirements stops the build.

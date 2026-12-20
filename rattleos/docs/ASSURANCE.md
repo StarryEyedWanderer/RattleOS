@@ -1,6 +1,6 @@
 # Assurance and evidence
 
-**Development status:** Milestone 14 was demonstrated in an offline QEMU guest. On 2026-12-20 the user reported successful independent candidate bootstrap and all four restricted milestone 14.5 compatibility stages. The new standalone modular kernel also booted with the historical pinned toolchain; full candidate kernel qualification is pending.
+**Development status:** Milestone 14 was demonstrated in an offline QEMU guest. On 2026-12-20 the user reported successful independent candidate bootstrap and all four restricted milestone 14.5 compatibility stages. The new standalone modular kernel booted with both the historical pinned toolchain and a separate candidate development profile. The user reported candidate admission tests and a normal success-port shutdown. Trust/configuration review and independent reproduction remain pending.
 
 Proofs are only valid for the stated definitions, hypotheses, machine target, toolchain and artifact identities. Tests can reveal bugs but cannot independently establish universal correctness.
 
@@ -41,7 +41,13 @@ User-reported Linux-hosted run on 2026-12-20; not independently reproduced or at
 | Exact-image proof and pinned dependencies | 94 declarations, 48 freshly checked dependencies, zero axioms/holes; eight negative proof fixtures exercised and rejected |
 | Evidence record | All four stages passed; no candidate executable was run |
 
-The candidate's object version header was `b742238308a7295c`. The candidate-only adapter pins this exact header and retains the historical linker and full RFX-P1 digest checks. The source revision completes the restricted compatibility probe; it does **not** establish a new production or kernel trust identity. Full kernel and package re-proving, negative suites, QEMU boot and trust/configuration review are required before updating pins. No new trust identity is accepted automatically.
+The candidate's object version header was `b742238308a7295c`. The candidate-only adapter pins this exact header and retains the historical linker and full RFX-P1 digest checks. The source revision completes the restricted compatibility probe; it does **not** establish a new production or kernel trust identity. The separate candidate kernel profile extends this evidence; no new trust identity is accepted automatically.
+
+### Candidate kernel conformance
+
+User-reported run on 2026-12-20 using RattleOS revision `4d0018b3a0db1a1c7106420014e5c8478d8d5768`, pinned Open Rattle candidate `4e520eef2f93859aea061e858b5d61e2b1b38e5c` and `make -C rattleos/kernel candidate-run`. Build progression to QEMU and the success-port shutdown indicate the required fresh kernel/package proof replay, 26 negative package checks, three negative kernel proofs, five exact machine-leaf checks and five native test suites completed in that run. The guest reported allocator and preemption checks, ring-3 privilege setup, denial of strict/raw ELF/truncated/rehashed forgery/low-grant input before mapping, 14 gated leaf calls and successful frame reclamation. An interactive `run charge 100 20 30` returned status 0 and after=50, `gatetest` passed again, and `poweroff` produced `[PASS] Candidate kernel boot and shutdown conformance`.
+
+The full artifact manifest is retained locally under `rattleos/kernel/build/candidate-kernel-*/out/evidence.json` by the builder; the reported terminal excerpt truncates the new package digest, so no complete candidate package identity is claimed here. This is a reported development conformance run, not independent attestation or a proof of the entire OS. The candidate Linux-target verdicts were not executed; previously audited matching leaf slices were executed in native tests and the offline guest. The historical build, strict deny-all behavior and trust policy remain unchanged. Trust/configuration review is required before accepting candidate identities outside the development profile.
 
 ## Evidence expected for new claims
 
