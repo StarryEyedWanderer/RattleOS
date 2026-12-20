@@ -12,7 +12,8 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 ## Explore the project
 
-- [Build and reproduce the experiments](rattleos/README.md)
+- [Build the standalone kernel](rattleos/kernel/README.md)
+- [Reproduce the historical experiments](rattleos/README.md)
 - [Roadmap and acceptance criteria](rattleos/ROADMAP.md)
 - [Architecture and verification boundaries](rattleos/docs/ARCHITECTURE.md)
 - [Assurance claims and evidence](rattleos/docs/ASSURANCE.md)
@@ -51,10 +52,16 @@ The milestone 14 model establishes a **21-instruction ceiling**, **16 extra stac
 ```bash
 git clone https://github.com/StarryEyedWanderer/RattleOS.git
 cd RattleOS
-python3 rattleos/tests/check_repository.py
+make -C rattleos/kernel check
 ```
 
-The static repository check verifies source syntax, historical script digests and the exact RFX-P1 fixture identity. It does **not** build the compiler, prove the kernel, or run a VM. Full lab reproduction requires a compatible pinned toolchain and Linux host dependencies; start with the [build guide](rattleos/README.md).
+For the standalone development kernel, with the pinned historical compiler and dependencies already installed:
+
+```bash
+make -C rattleos/kernel run
+```
+
+The static repository check verifies source syntax, historical script digests, the exact RFX-P1 fixture identity and equivalence of the newly extracted modular kernel to milestone 12. It does **not** build the compiler, prove the kernel, or run a VM. Full lab reproduction requires a compatible pinned toolchain and Linux host dependencies; start with the [build guide](rattleos/README.md).
 
 The active next step is to independently build a pinned Open Rattle version and replay the compatibility probes without weakening the original trust configuration.
 
@@ -62,6 +69,7 @@ The active next step is to independently build a pinned Open Rattle version and 
 
 | Path | Purpose |
 |---|---|
+| `rattleos/kernel/` | Live standalone kernel, subsystem source, proofs, build and tests |
 | `rattleos/docs/` | OS architecture, assurance boundaries and specifications |
 | `rattleos/milestones/` | Preserved historical build/boot scripts and identity manifest |
 | `rattleos/proofs/` | Demo and exact-machine-image AnTT proof sources |

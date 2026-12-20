@@ -1,0 +1,33 @@
+// Slot zero is the always-runnable shell. The two workers can be paused.
+#[inline(never)]
+#[total]
+pub fn pick(current: u32, ready1: u32, ready2: u32) -> u32
+    ensures range { result ≤ 2 }
+    ensures worker1_safe { (result ≡ 1) → (current ≡ 0) × (ready1 ≡ 1) }
+    ensures worker2_safe { (result ≡ 2) → (ready2 ≡ 1) × ((current ≡ 1) ⊎ ((current ≡ 0) × (¬ (ready1 ≡ 1)))) }
+    ensures next1 { ((current ≡ 0) × (ready1 ≡ 1)) → result ≡ 1 }
+    ensures skip1 { ((current ≡ 0) × (¬ (ready1 ≡ 1)) × (ready2 ≡ 1)) → result ≡ 2 }
+    ensures next2 { ((current ≡ 1) × (ready2 ≡ 1)) → result ≡ 2 }
+    ensures wrap { (2 ≤ current) → result ≡ 0 }
+{
+    if current == 0 {
+        if ready1 == 1 { return 1; }
+        if ready2 == 1 { return 2; }
+        return 0;
+    }
+    if current == 1 {
+        if ready2 == 1 { return 2; }
+    }
+    0
+}
+fn main() -> u8 {
+    if pick(0,1,1)!=1 {return 1;}
+    if pick(1,1,1)!=2 {return 2;}
+    if pick(2,1,1)!=0 {return 3;}
+    if pick(0,0,1)!=2 {return 4;}
+    if pick(0,1,0)!=1 {return 5;}
+    if pick(0,0,0)!=0 {return 6;}
+    if pick(1,1,0)!=0 {return 7;}
+    if pick(4294967295,1,1)!=0 {return 8;}
+    0
+}

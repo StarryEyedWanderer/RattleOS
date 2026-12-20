@@ -13,6 +13,19 @@ An independent, experimental x86-64 OS project using Rattle and AnTT. Our aim is
 
 See [roadmap](ROADMAP.md), [contract standard](docs/rattleos-contract-standard.md), [package standard](docs/rattleos-package-format.md), [admission design](docs/rattleos-admission-design.md), [freestanding design](docs/rattleos-freestanding-backend-design.md), and [machine proof](docs/rattleos-machine-proof-design.md).
 
+## Build the standalone kernel
+
+The live kernel source is now organized by subsystem under [`kernel/`](kernel/), with Rattle and AnTT proof sources alongside the relevant code. It preserves the development-only admission-gated milestone 12 behavior. Milestones 13–14 are separate backend/model fixtures, not integrated into the kernel yet.
+
+From the repository root, with the pinned historical toolchain and logic available:
+
+```sh
+make -C rattleos/kernel check
+make -C rattleos/kernel run
+```
+
+See the [kernel build guide](kernel/README.md) for dependencies, trust limitations, fresh proof replay and QEMU operation. The original and extracted kernel built byte-identically using matching inputs; fresh proof replay and QEMU boot of the new build entry point remain to be tested on a compatible host.
+
 ## Reproduce the historical experiments
 
 The original milestone scripts are preserved byte-for-byte in [milestones/](milestones/). Each writes source files and build artifacts into a **separate local lab**, not the Git checkout. They are deliberately coupled to historical toolchain and logic hashes; do not edit hash checks to make a different compiler pass. Use a dedicated Linux x86-64 development host or VM, Bash, GCC/binutils, Python 3, bwrap (unprivileged user namespaces), GNU coreutils, QEMU, static BusyBox and an appropriate bootable Linux image for early milestones. Rust with musl target is also needed for the comparative benchmark.
@@ -69,7 +82,7 @@ The candidate probe extracts exact fixtures from our historical scripts, checks 
 
 ## Static repository integrity check
 
-Run `python3 rattleos/tests/check_repository.py` from the repository root. This verifies historical source identities, shell/Python syntax and the fixed 83-byte model image, not mathematical proof soundness. See [ASSURANCE.md](docs/ASSURANCE.md).
+Run `make -C rattleos/kernel check` from the repository root. This verifies historical source identities, shell/Python syntax, the fixed 83-byte model image, and reconstruction of the original monolithic kernel from the new modular sources, not mathematical proof soundness. See [ASSURANCE.md](docs/ASSURANCE.md).
 
 ## Upstream
 

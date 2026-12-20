@@ -1,0 +1,42 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.schedcore.crate.needs as needs
+
+pub pick {𝓁} : needs.pick-needs {𝓁}
+pick = record {
+  returns-then-ready1-eq1-clause-range = λ known. grind_qf;
+  returns-then-ready1-eq1-clause-worker1_safe = λ known. λ allowed. grind_qf;
+  returns-then-ready1-eq1-clause-worker2_safe = λ known. λ allowed. grind_qf;
+  returns-then-ready1-eq1-clause-next1 = λ known. λ allowed. grind_qf;
+  returns-then-ready1-eq1-clause-skip1 = λ known. λ allowed. grind_qf;
+  returns-then-ready1-eq1-clause-next2 = λ known. λ allowed. grind_qf;
+  returns-then-ready1-eq1-clause-wrap = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-clause-range = λ known. grind_qf;
+  returns-then-ready2-eq1-clause-worker1_safe = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-clause-worker2_safe = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-clause-next1 = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-clause-skip1 = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-clause-next2 = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-clause-wrap = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-range = λ known. grind_qf;
+  returns-then-current-eq0-clause-worker1_safe = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-worker2_safe = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-next1 = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-skip1 = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-next2 = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-wrap = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-2-clause-range = λ known. grind_qf;
+  returns-then-ready2-eq1-2-clause-worker1_safe = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-2-clause-worker2_safe = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-2-clause-next1 = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-2-clause-skip1 = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-2-clause-next2 = λ known. λ allowed. grind_qf;
+  returns-then-ready2-eq1-2-clause-wrap = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-worker1_safe = λ known. λ allowed. grind_qf;
+  returns-clause-worker2_safe = λ known. λ allowed. grind_qf;
+  returns-clause-next1 = λ known. λ allowed. grind_qf;
+  returns-clause-skip1 = λ known. λ allowed. grind_qf;
+  returns-clause-next2 = λ known. λ allowed. grind_qf;
+  returns-clause-wrap = λ known. λ allowed. grind_qf;
+}

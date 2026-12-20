@@ -20,5 +20,5 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Validate historical sources and exact fixture
-        run: python3 rattleos/tests/check_repository.py
+      - name: Validate historical sources, exact fixture and modular kernel
+        run: make -C rattleos/kernel check

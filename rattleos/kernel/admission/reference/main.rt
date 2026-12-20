@@ -1,0 +1,45 @@
+// RCS-1 reference contract: atomic, positive cumulative resource charge.
+// Status: 0=success, 1=invalid-request, 3=resource-limit, 7=integrity.
+// An invalid existing ledger must fail-stop; do not commit a new state.
+#[inline(never)]
+#[total]
+pub fn charge_status(limit: u64, used: u64, units: u64) -> u32
+    ensures codes { (result ≡ 0) ⊎ (result ≡ 1) ⊎ (result ≡ 3) ⊎ (result ≡ 7) }
+    ensures integrity { (limit < used) → result ≡ 7 }
+    ensures invalid { ((used ≤ limit) × (units ≡ 0)) → result ≡ 1 }
+    ensures exhausted { ((used ≤ limit) × (0 < units) × (limit < used + units)) → result ≡ 3 }
+    ensures success { ((used ≤ limit) × (0 < units) × (used + units ≤ limit)) → result ≡ 0 }
+    ensures safe_success { (result ≡ 0) → (used ≤ limit) × (0 < units) × (used + units ≤ limit) }
+{
+    if used > limit { return 7; }
+    if units == 0 { return 1; }
+    if units > limit - used { return 3; }
+    0
+}
+
+#[inline(never)]
+#[total]
+pub fn charge_after(limit: u64, used: u64, units: u64) -> u64
+    ensures invariant { (used ≤ limit) → result ≤ limit }
+    ensures commit { ((used ≤ limit) × (0 < units) × (used + units ≤ limit)) → result ≡ used + units }
+    ensures integrity_unchanged { (limit < used) → result ≡ used }
+    ensures invalid_unchanged { (units ≡ 0) → result ≡ used }
+    ensures exhausted_unchanged { (limit < used + units) → result ≡ used }
+    ensures no_other_change { (result ≡ used) ⊎ ((used < result) × (result ≡ used + units) × (result ≤ limit)) }
+{
+    if used > limit { return used; }
+    if units == 0 { return used; }
+    if units > limit - used { return used; }
+    used + units
+}
+
+fn main() -> u8 {
+    if charge_status(100,20,30)!=0 || charge_after(100,20,30)!=50 {return 1;}
+    if charge_status(100,20,80)!=0 || charge_after(100,20,80)!=100 {return 2;}
+    if charge_status(100,20,81)!=3 || charge_after(100,20,81)!=20 {return 3;}
+    if charge_status(100,20,0)!=1 || charge_after(100,20,0)!=20 {return 4;}
+    if charge_status(100,101,0)!=7 || charge_after(100,101,0)!=101 {return 5;}
+    if charge_status(18446744073709551615,18446744073709551614,2)!=3 || charge_after(18446744073709551615,18446744073709551614,2)!=18446744073709551614 {return 6;}
+    if charge_status(18446744073709551615,18446744073709551614,1)!=0 || charge_after(18446744073709551615,18446744073709551614,1)!=18446744073709551615 {return 7;}
+    0
+}

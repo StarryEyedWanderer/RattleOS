@@ -1,0 +1,32 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.pagecore.crate.needs as needs
+
+pub transition {𝓁} : needs.transition-needs {𝓁}
+transition = record {
+  returns-then-page-lt512-clause-result_range = λ known. grind_qf;
+  returns-then-page-lt512-clause-alloc_safe = λ known. λ allowed. grind_qf;
+  returns-then-page-lt512-clause-free_safe = λ known. λ allowed. grind_qf;
+  returns-then-page-lt512-clause-complete_alloc = λ known. λ allowed. grind_qf;
+  returns-then-page-lt512-clause-complete_free = λ known. λ allowed. grind_qf;
+  returns-then-page-ge4096-clause-result_range = λ known. grind_qf;
+  returns-then-page-ge4096-clause-alloc_safe = λ known. λ allowed. grind_qf;
+  returns-then-page-ge4096-clause-free_safe = λ known. λ allowed. grind_qf;
+  returns-then-page-ge4096-clause-complete_alloc = λ known. λ allowed. grind_qf;
+  returns-then-page-ge4096-clause-complete_free = λ known. λ allowed. grind_qf;
+  returns-then-op-eq1-clause-result_range = λ known. grind_qf;
+  returns-then-op-eq1-clause-alloc_safe = λ known. λ allowed. grind_qf;
+  returns-then-op-eq1-clause-free_safe = λ known. λ allowed. grind_qf;
+  returns-then-op-eq1-clause-complete_alloc = λ known. λ allowed. grind_qf;
+  returns-then-op-eq1-clause-complete_free = λ known. λ allowed. grind_qf;
+  returns-then-op-eq2-clause-result_range = λ known. grind_qf;
+  returns-then-op-eq2-clause-alloc_safe = λ known. λ allowed. grind_qf;
+  returns-then-op-eq2-clause-free_safe = λ known. λ allowed. grind_qf;
+  returns-then-op-eq2-clause-complete_alloc = λ known. λ allowed. grind_qf;
+  returns-then-op-eq2-clause-complete_free = λ known. λ allowed. grind_qf;
+  returns-clause-result_range = λ known. grind_qf;
+  returns-clause-alloc_safe = λ known. λ allowed. grind_qf;
+  returns-clause-free_safe = λ known. λ allowed. grind_qf;
+  returns-clause-complete_alloc = λ known. λ allowed. grind_qf;
+  returns-clause-complete_free = λ known. λ allowed. grind_qf;
+}

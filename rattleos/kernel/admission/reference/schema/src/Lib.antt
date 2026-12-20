@@ -1,0 +1,170 @@
+-- RattleOS Contract Standard 1: core proof obligation interface.
+-- The OS supplies Model, not the executable author. In 10B Model is abstract.
+-- Later the Model is instantiated with actual machine semantics and OS policy.
+from std.Nat use ℕ, zero, suc, zero-le, le_refl, not-suc-le-zero, ◌≤◌
+from std.Path use ◌≡◌, refl
+from std.Bool use Bool, true, false
+
+pub data FailureCode : Type 0 where
+  invalid_request : FailureCode
+  denied : FailureCode
+  resource_limit : FailureCode
+  external_io : FailureCode
+  dependency_failed : FailureCode
+  cancelled : FailureCode
+  integrity_error : FailureCode
+  deadline : FailureCode
+
+pub data Outcome (Value : Type 0) : Type 0 where
+  succeeded : Value → Outcome Value
+  failed : FailureCode → Outcome Value
+
+-- Cumulative quantities and high-water marks, not caller-supplied reports.
+-- elapsed_ticks is measured only in the clock defined by the machine model.
+pub record Resources : Type 0 where
+  pub fuel : ℕ
+  pub peak_pages : ℕ
+  pub stack_bytes : ℕ
+  pub durable_bytes : ℕ
+  pub io_bytes : ℕ
+  pub messages : ℕ
+  pub elapsed_ticks : ℕ
+
+abbrev pub Within : Resources → Resources → Type 0
+Within actual cap =
+    (actual.fuel ≤ cap.fuel)
+    × (actual.peak_pages ≤ cap.peak_pages)
+    × (actual.stack_bytes ≤ cap.stack_bytes)
+    × (actual.durable_bytes ≤ cap.durable_bytes)
+    × (actual.io_bytes ≤ cap.io_bytes)
+    × (actual.messages ≤ cap.messages)
+    × (actual.elapsed_ticks ≤ cap.elapsed_ticks)
+
+-- State is at a modeled observable boundary, not arbitrary register contents.
+pub record Contract (State Input Value Trace : Type 0) : Type 1 where
+  pub invariant : State → Type 0
+  pub precondition : State → Input → Type 0
+  pub success : State → Input → State → Value → Type 0
+  pub declared_failure : FailureCode → Type 0
+  pub failure : State → Input → State → FailureCode → Type 0
+  pub budget : Resources
+  pub effects : State → Input → Trace → Type 0
+
+-- Model is pinned by the OS and connects proofs to real instructions,
+-- observable traces, grants, and accounting. Bad includes modeled stuck,
+-- divergent, uncontrolled-fault and unauthorized execution paths.
+pub record Model (State Input Value Trace : Type 0) : Type 1 where
+  pub runs : State → Input → State → Outcome Value → Resources → Trace → Type 0
+  pub prefix : State → Input → State → Resources → Trace → Type 0
+  pub bad : State → Input → Type 0
+  pub grant : Resources
+  pub authorized : State → Input → Trace → Type 0
+
+abbrev pub OutcomeOK : {S I V T : Type 0} → Contract S I V T → S → I → S → Outcome V → Type 0
+OutcomeOK spec old input next (succeeded value) =
+    spec.precondition old input × spec.success old input next value
+OutcomeOK spec old input next (failed code) =
+    spec.declared_failure code × spec.failure old input next code
+
+-- Every field is required. No optional proof or author-defined default.
+-- Terminal existence alone does NOT imply termination for all paths: that is
+-- why no_bad and prefix obligations against the pinned Model are separate.
+pub record Evidence (S I V T : Type 0) (spec : Contract S I V T) (model : Model S I V T) : Type 1 where
+  pub budget_within_grant : Within spec.budget model.grant
+  pub terminal_exists : (old : S) → (input : I) → spec.invariant old →
+      (next : S) × (outcome : Outcome V) × (used : Resources) × (trace : T) × model.runs old input next outcome used trace
+  pub no_bad : (old : S) → (input : I) → spec.invariant old → model.bad old input → ⊥
+  pub terminal_sound : (old : S) → (input : I) → (next : S) → (outcome : Outcome V) → (used : Resources) → (trace : T) →
+      spec.invariant old → model.runs old input next outcome used trace →
+      spec.invariant next × OutcomeOK spec old input next outcome × Within used spec.budget × spec.effects old input trace × model.authorized old input trace
+  pub invalid_input : (old : S) → (input : I) → (next : S) → (outcome : Outcome V) → (used : Resources) → (trace : T) →
+      spec.invariant old → (spec.precondition old input → ⊥) → model.runs old input next outcome used trace →
+      outcome ≡ failed invalid_request
+  pub prefix_sound : (old : S) → (input : I) → (partial : S) → (used : Resources) → (trace : T) →
+      spec.invariant old → model.prefix old input partial used trace →
+      spec.invariant partial × Within used spec.budget × spec.effects old input trace × model.authorized old input trace
+
+-- Consequences of evidence: these are not extra author promises.
+pub prefix_budget : (S I V T : Type 0) → (spec : Contract S I V T) → (model : Model S I V T)
+    → Evidence S I V T spec model
+    → (old : S) → (input : I) → (partial : S) → (used : Resources) → (trace : T)
+    → spec.invariant old → model.prefix old input partial used trace → Within used spec.budget
+prefix_budget S I V T spec model evidence old input partial used trace valid ran =
+    (evidence.prefix_sound old input partial used trace valid ran).1
+
+pub terminal_policy : (S I V T : Type 0) → (spec : Contract S I V T) → (model : Model S I V T)
+    → Evidence S I V T spec model → (old : S) → (input : I) → (next : S) → (result : Outcome V)
+    → (used : Resources) → (trace : T) → spec.invariant old
+    → model.runs old input next result used trace → model.authorized old input trace
+terminal_policy S I V T spec model evidence old input next result used trace valid ran =
+    (evidence.terminal_sound old input next result used trace valid ran).4
+
+abbrev pub ZeroResources : Resources
+ZeroResources = record {
+    fuel = zero; peak_pages = zero; stack_bytes = zero;
+    durable_bytes = zero; io_bytes = zero; messages = zero; elapsed_ticks = zero
+}
+abbrev pub OneFuel : Resources
+OneFuel = record {
+    fuel = suc zero; peak_pages = zero; stack_bytes = zero;
+    durable_bytes = zero; io_bytes = zero; messages = zero; elapsed_ticks = zero
+}
+pub exact_one : Within OneFuel OneFuel
+exact_one = (le_refl (suc zero), zero-le, zero-le, zero-le, zero-le, zero-le, zero-le)
+pub no_fuel_from_zero : Within OneFuel ZeroResources → ⊥
+no_fuel_from_zero proof = not-suc-le-zero proof.0
+
+-- A small complete logical model demonstrates that all six evidence fields
+-- can be populated. This model is not a proof about any machine executable.
+
+pub data DemoRun : Bool → Outcome (Unit {0}) → Resources → Type 0 where
+  accepts : DemoRun true (succeeded tt) OneFuel
+  rejects : DemoRun false (failed invalid_request) OneFuel
+pub data DemoPrefix : Resources → Type 0 where
+  begin : DemoPrefix ZeroResources
+  end : DemoPrefix OneFuel
+
+abbrev pub DemoSpec : Contract (Unit {0}) Bool (Unit {0}) (Unit {0})
+DemoSpec = record {
+  invariant = λ _. Unit {0};
+  precondition = λ _ i. i ≡ true;
+  success = λ _ _ _ _. Unit {0};
+  declared_failure = λ code. code ≡ invalid_request;
+  failure = λ _ _ _ code. code ≡ invalid_request;
+  budget = OneFuel;
+  effects = λ _ _ _. Unit {0}
+}
+abbrev pub DemoModel : Model (Unit {0}) Bool (Unit {0}) (Unit {0})
+DemoModel = record {
+  runs = λ _ i _ outcome used _. DemoRun i outcome used;
+  prefix = λ _ _ _ used _. DemoPrefix used;
+  bad = λ _ _. ⊥;
+  grant = OneFuel;
+  authorized = λ _ _ _. Unit {0}
+}
+pub demo_exists : (i : Bool) → (next : Unit {0}) × (o : Outcome (Unit {0})) × (used : Resources) × (trace : Unit {0}) × DemoRun i o used
+demo_exists true = (tt, succeeded tt, OneFuel, tt, accepts)
+demo_exists false = (tt, failed invalid_request, OneFuel, tt, rejects)
+
+pub demo_sound : (i : Bool) → (o : Outcome (Unit {0})) → (used : Resources) → DemoRun i o used →
+    Unit {0} × OutcomeOK DemoSpec tt i tt o × Within used OneFuel × Unit {0} × Unit {0}
+demo_sound _ _ _ accepts = (tt, (refl,tt), exact_one, tt, tt)
+demo_sound _ _ _ rejects = (tt, (refl,refl), exact_one, tt, tt)
+
+pub demo_invalid : (i : Bool) → (o : Outcome (Unit {0})) → (used : Resources) → (i ≡ true → ⊥) → DemoRun i o used → o ≡ failed invalid_request
+demo_invalid _ _ _ bad accepts = absurd (bad refl)
+demo_invalid _ _ _ bad rejects = refl
+
+pub demo_prefix : (used : Resources) → DemoPrefix used → Within used OneFuel
+demo_prefix _ begin = (zero-le,zero-le,zero-le,zero-le,zero-le,zero-le,zero-le)
+demo_prefix _ end = exact_one
+
+pub demo_evidence : Evidence (Unit {0}) Bool (Unit {0}) (Unit {0}) DemoSpec DemoModel
+demo_evidence = record {
+  budget_within_grant = exact_one;
+  terminal_exists = λ old i valid. demo_exists i;
+  no_bad = λ old i valid bad. bad;
+  terminal_sound = λ old i next o used trace valid ran. demo_sound i o used ran;
+  invalid_input = λ old i next o used trace valid bad ran. demo_invalid i o used bad ran;
+  prefix_sound = λ old i partial used trace valid ran. (tt, demo_prefix used ran,tt,tt)
+}

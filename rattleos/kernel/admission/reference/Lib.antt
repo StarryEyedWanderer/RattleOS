@@ -1,0 +1,62 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.rcscore.crate.needs as needs
+
+pub charge_status {𝓁} : needs.charge_status-needs {𝓁}
+charge_status = record {
+  returns-then-used-limit-clause-codes = λ known. grind_qf;
+  returns-then-used-limit-clause-integrity = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-invalid = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-exhausted = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-success = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-safe_success = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-codes = λ known. grind_qf;
+  returns-then-units-eq0-clause-integrity = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-invalid = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-exhausted = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-success = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-safe_success = λ known. λ allowed. grind_qf;
+  overflow_sub-limit = λ known. grind_qf;
+  returns-then-units-limit-clause-codes = λ known. grind_qf;
+  returns-then-units-limit-clause-integrity = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-invalid = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-exhausted = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-success = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-safe_success = λ known. λ allowed. grind_qf;
+  returns-clause-codes = λ known. grind_qf;
+  returns-clause-integrity = λ known. λ allowed. grind_qf;
+  returns-clause-invalid = λ known. λ allowed. grind_qf;
+  returns-clause-exhausted = λ known. λ allowed. grind_qf;
+  returns-clause-success = λ known. λ allowed. grind_qf;
+  returns-clause-safe_success = λ known. λ allowed. grind_qf;
+}
+
+pub charge_after {𝓁} : needs.charge_after-needs {𝓁}
+charge_after = record {
+  returns-then-used-limit-clause-invariant = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-commit = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-integrity_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-invalid_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-exhausted_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-used-limit-clause-no_other_change = λ known. grind_qf;
+  returns-then-units-eq0-clause-invariant = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-commit = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-integrity_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-invalid_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-exhausted_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-units-eq0-clause-no_other_change = λ known. grind_qf;
+  overflow_sub-limit = λ known. grind_qf;
+  returns-then-units-limit-clause-invariant = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-commit = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-integrity_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-invalid_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-exhausted_unchanged = λ known. λ allowed. grind_qf;
+  returns-then-units-limit-clause-no_other_change = λ known. grind_qf;
+  overflow_add-result = λ known. grind_qf;
+  returns-clause-invariant = λ known. λ allowed. grind_qf;
+  returns-clause-commit = λ known. λ allowed. grind_qf;
+  returns-clause-integrity_unchanged = λ known. λ allowed. grind_qf;
+  returns-clause-invalid_unchanged = λ known. λ allowed. grind_qf;
+  returns-clause-exhausted_unchanged = λ known. λ allowed. grind_qf;
+  returns-clause-no_other_change = λ known. grind_qf;
+}

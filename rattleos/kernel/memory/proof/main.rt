@@ -1,0 +1,30 @@
+// State 0: free, 1: allocated, other: unavailable.
+// Operation 1: allocate, 2: release. Return 0: deny, 1: mark allocated, 2: mark free.
+#[inline(never)]
+#[total]
+pub fn transition(page: u32, state: u32, op: u32) -> u32
+    ensures result_range { result ≤ 2 }
+    ensures alloc_safe { (result ≡ 1) → (512 ≤ page) × (page < 4096) × (state ≡ 0) × (op ≡ 1) }
+    ensures free_safe { (result ≡ 2) → (512 ≤ page) × (page < 4096) × (state ≡ 1) × (op ≡ 2) }
+    ensures complete_alloc { ((512 ≤ page) × (page < 4096) × (state ≡ 0) × (op ≡ 1)) → result ≡ 1 }
+    ensures complete_free { ((512 ≤ page) × (page < 4096) × (state ≡ 1) × (op ≡ 2)) → result ≡ 2 }
+{
+    if page < 512 { return 0; }
+    if page >= 4096 { return 0; }
+    if state == 0 {
+        if op == 1 { return 1; }
+    }
+    if state == 1 {
+        if op == 2 { return 2; }
+    }
+    0
+}
+fn main() -> u8 {
+    if transition(512, 0, 1) != 1 { return 1; }
+    if transition(512, 1, 2) != 2 { return 2; }
+    if transition(512, 0, 2) != 0 { return 3; }
+    if transition(512, 1, 1) != 0 { return 4; }
+    if transition(511, 0, 1) != 0 { return 5; }
+    if transition(4096, 1, 2) != 0 { return 6; }
+    0
+}
