@@ -1,0 +1,7 @@
+#[total]
+fn answer() -> u8
+    ensures { result ≡ 42 }
+{
+    42
+}
+fn main() { let _ = answer(); }
