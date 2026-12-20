@@ -12,8 +12,8 @@ Rules:
 |---|---|---|
 | `AGENTS.md` | edited | Point agents at this fork's process and checks |
 | `CLAUDE.md` | edited | This fork's merge rules: topic branch, PR, CI, merge commit |
-| `NOTICE` | edited | Upstream's notice kept; a paragraph saying this is a community fork added |
-| `README.md` | edited | Fork name, how to contribute, roadmap and governance links |
+| `NOTICE` | edited | Upstream notices kept; community fork and RattleOS attribution added |
+| `README.md` | edited | Fork/project identity and navigation; RattleOS front page, upstream README preserved separately |
 | `rattle/REPO.bazel` | edited | `tests/packages` is a module of its own (#69) |
 | `rattle/docs/REFERENCE.md` | edited | How to use a package through Buzztail (#69) |
 | `rattle/examples/zlib/benchmark/README.md` | edited | Document the warm-up for large files (#90) |
