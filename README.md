@@ -6,7 +6,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 14.5 — Open Rattle toolchain qualification |
+| Research prototype | x86-64 / QEMU | Milestone 14.5 — candidate compatibility passed; kernel qualification pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
@@ -63,7 +63,7 @@ make -C rattleos/kernel run
 
 The static repository check verifies source syntax, historical script digests, the exact RFX-P1 fixture identity and equivalence of the newly extracted modular kernel to milestone 12. It does **not** build the compiler, prove the kernel, or run a VM. Full lab reproduction requires a compatible pinned toolchain and Linux host dependencies; start with the [build guide](rattleos/README.md).
 
-The active next step is to independently build a pinned Open Rattle version and replay the compatibility probes without weakening the original trust configuration.
+The pinned Open Rattle candidate completed independent bootstrap and all four restricted compatibility probes in a user-reported run. The next step is a separate full kernel/package replay and trust review, without weakening or replacing the original trust configuration.
 
 ## Repository layout
 

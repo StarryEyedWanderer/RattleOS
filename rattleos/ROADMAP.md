@@ -18,7 +18,7 @@ The objective is an OS where admitted code is tied to precise, machine-checked s
 | 12 | Demonstrated | Mandatory ring-3 gate; only a reference development profile, strict mode denies all current packages |
 | 13 | Demonstrated | RFX-1 restricted direct-object linking and freestanding conformance |
 | 14 | Demonstrated in QEMU | RFX-P1 finite machine semantics for exact image; 3,197 test vectors at each of two placements, ten denied requests; wrapper and full hardware correspondence not proved |
-| 14.5 | Prepared, not qualified | Independent community compiler bootstrap, comparison and proof replay; review before changing trust pins |
+| 14.5 | Restricted probes passed; full qualification pending | Independent community compiler bootstrap, schema and negative controls, exact RFX image and machine-proof replay demonstrated; full kernel/package replay and trust review before changing trust pins |
 
 Demonstrated means the user reported the corresponding conformance runs; it does **not** mean that all code in a milestone has a theorem.
 
