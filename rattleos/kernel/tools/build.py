@@ -108,13 +108,13 @@ def build_fixture(out):
         TESTS/"fixtures/hello.c", TESTS/"fixtures/linux-start.S", "-o", "hello.elf", cwd=out)
 
 
-def build_native_tests(out):
+def build_native_tests(out, gate_source=None):
     for a, obj, c, exe in [
         ("allocator_native.S", "allocator-native.o", "allocator_test.c", "allocator-test"),
         ("scheduler_native.S", "scheduler-native.o", "scheduler_test.c", "scheduler-test"),
         ("gate_native.S", "gate-native.o", "gate_test.c", "gate-test"),
     ]:
-        run("as", "--64", TESTS/a, "-o", obj, cwd=out)
+        run("as", "--64", gate_source if a == "gate_native.S" and gate_source is not None else TESTS/a, "-o", obj, cwd=out)
         run("gcc", *NATIVE_FLAGS, *INCLUDES, f"-I{out}", TESTS/c, TESTS/"start.S", obj, "-o", exe, cwd=out)
     run("as", "--64", "-I", ARCH, TESTS/"iret_test.S", "-o", "iret-test.o", cwd=out)
     run("ld", "-m", "elf_x86_64", "-static", "-o", "iret-test", "iret-test.o", cwd=out)
@@ -126,6 +126,11 @@ def link_kernel(out):
     for name, want in CHECKS.items():
         check_hash(out/name, want)
     py("prepare_package.py", out/"reference.rpk", out/"package_id.h")
+    link_checked_payloads(out)
+
+
+def link_checked_payloads(out):
+    # Both profiles must independently validate their package and exact leaf bytes first.
     run("as", "--64", "-I", ARCH, "-I", K/"admission", ARCH/"boot.S", "-o", "boot.o", cwd=out)
     run("gcc", *KERNEL_FLAGS, *INCLUDES, f"-I{out}", K/"kernel.c", "-o", "kernel.o", cwd=out)
     run("ld", "-m", "elf_x86_64", "-T", ARCH/"linker.ld", "-o", "kernel64.elf", "boot.o", "kernel.o", cwd=out)

@@ -101,3 +101,60 @@ creation was denied), and QEMU was unavailable. The complete build and
 interactive boot must be run on a host that supports them. No proof or
 VM result is claimed for an unexecuted step. No kernel image or generated
 theorem is committed to Git.
+
+## Open Rattle candidate kernel (separate development profile)
+
+After the restricted migration probe passed on the user's host, the next
+step is re-proving the actual kernel and regenerating a reference package
+with the independently bootstrapped candidate, without replacing the
+historical trust pins. From the repository root:
+
+```sh
+make -C rattleos/kernel candidate-run
+# Or build/replay without starting QEMU:
+make -C rattleos/kernel candidate-build
+```
+
+The default candidate checkout is `$HOME/src/open-rattle-candidate`;
+override with `CANDIDATE_REPO=/absolute/path`. The builder requires the
+pinned candidate revision `4e520eef2f93859aea061e858b5d61e2b1b38e5c`,
+a clean tracked checkout and the two exact tool identities reported in
+the successful migration run. It refuses tool or source drift. It
+reruns all four migration stages in a fresh workspace, checks that the
+local candidate logic manifest agrees before and after the kernel build,
+and records the manifest hashes. The generated call table is still a
+candidate build input, not an independently qualified trust root.
+
+A distinct **development-only** RPK profile is populated from the same
+pinned RCS-1 schema and source. Its candidate logic manifest is local
+policy input, not an identity supplied by the package. An independent
+fresh replay must reproduce the candidate package's theorem and ELF
+exactly, with compiler fallback disabled. All 26 historical negative
+package cases must be rejected. The historical policy must reject the
+candidate profile. The allocator, scheduler and admission theorems are
+replayed with three deliberately false implementation rejection checks.
+
+All five machine-code leaves (allocator, scheduler, gate, resource
+status and resource transition) must be byte-identical to the historical
+audited slices before running native tests or booting. No candidate
+Linux-target verdict is executed. The candidate profile derives the two
+package offsets from bounded ELF symbol and section checks and binds the
+exact re-proved package hash to the kernel. The final ELF/Multiboot checks,
+four historical native suites and 404,096 resource-transition native
+cross-checks must pass. Strict mode still denies every current package.
+
+Each run writes to its own ignored `build/candidate-kernel-*/out/`
+directory. It never replaces historical compiler binaries or packages.
+There is no automatic promotion to a production trust policy. The
+`candidate-run` target uses the same offline one-vCPU QEMU launch;
+type `poweroff` in the guest. Evidence is recorded after successful
+build checks and updated on successful guest shutdown.
+
+The candidate packaging, relocation/offset binding, negative package
+suite and native/link checks were exercised during authoring with
+historical proof-derived artifacts repackaged under the new development
+profile, not with actual candidate output. The historical build also
+remained byte-identical under matching inputs/tools. Fresh candidate
+kernel replay and QEMU boot remain to be tested on the user's host;
+any difference in the exact audited leaves, package replay, negative
+checks or link/boot requirements stops the build for review.
