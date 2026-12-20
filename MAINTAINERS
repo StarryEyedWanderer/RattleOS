@@ -1,4 +1,4 @@
-Open Rattle maintainers
+RattleOS fork maintainers
 ========================
 
 This file works like the Linux kernel's MAINTAINERS file: it says who looks
@@ -23,10 +23,11 @@ Fields:
      or **/ marks an exact owned CODEOWNERS rule for the drift check. Plain
      paths are the human map, not new review rules. The * entry is the fallback.
 
-Lines in .github/CODEOWNERS with no owner are the open paths: a PR touching
-only those merges through the merge bot (.github/workflows/automerge.yml)
-once CI is green and the static gate finds nothing. For example, stack/ is
-maintained by @noler-projects but stays open except for its explicit owned subpaths.
+Inherited ownerless selectors are preserved for upstream tooling compatibility.
+RattleOS does not adopt upstream's automatic merge policy. The inherited
+language roadmap, issue numbers and labels below refer to Open Rattle; OS
+work has a separate roadmap under rattleos/. For example, stack/ is
+maintained by @StarryEyedWanderer but stays open except for its explicit owned subpaths.
 
 Which paths are trusted base is in .github/CODEOWNERS alone, not here:
 the trusted-base check reads that list (CONTRIBUTING.md, "The trusted base").
@@ -34,12 +35,12 @@ The drift check reads its ownerless exceptions and existing rule order as-is;
 rooted F: entries mirror the owned selectors so missing rules are detectable.
 
 THE WHOLE TREE (fallback)
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Maintained
 F:	*
 
 PROJECT PROCESS AND DOCS
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Maintained
 L:	A-docs
 F:	README.md
@@ -51,7 +52,7 @@ F:	rfcs/
 F:	site/
 
 STACK: UI, SERVER AND CLOUD LIBRARIES
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Maintained
 L:	A-ui
 F:	stack/
@@ -59,13 +60,13 @@ F:	/stack/crypto/
 F:	/stack/tls/
 
 CI AND GITHUB ACTIONS
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Maintained
 L:	A-ci
 F:	/.github/
 
 ANTT KERNELS AND CORE
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Odd fixes
 L:	A-antt
 F:	/antt/kernels/
@@ -79,7 +80,7 @@ F:	/antt/Cargo.lock
 F:	/antt/rust-toolchain.toml
 
 ANTT ELABORATOR AND NATIVE EXTENSIONS
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Odd fixes
 L:	A-antt
 F:	/antt/crates/antt-elab/
@@ -94,14 +95,14 @@ F:	antt/docs/
 F:	antt/editors/
 
 RATTLE PROGRAM LOGIC AND LIBRARY CONTRACTS
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Odd fixes
 L:	A-rattle
 F:	/rattle/logic/
 F:	/rattle/library/
 
 RATTLE COMPILER, BOOTSTRAP AND BUILD
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Odd fixes
 L:	A-rattle
 F:	/rattle/compiler/
@@ -117,7 +118,7 @@ F:	rattle/tests/
 F:	rattle/docs/
 
 X86-64 PROCESSOR AND LINUX MODELS
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Odd fixes
 L:	O-linux
 F:	/x86-model/x86/
@@ -131,20 +132,20 @@ F:	x86-model/x86-demo/
 F:	x86-model/x86-examples/
 
 ARM64 PROCESSOR MODEL
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Odd fixes
 L:	O-arm64
 F:	arm64-model/
 
 REPOSITORY TOOLS AND SKILLS
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Maintained
 L:	A-ci
 F:	/tools/
 F:	skills/
 
 CROSS-TREE TOOLCHAINS AND VENDORED SOURCES
-M:	@noler-projects
+M:	@StarryEyedWanderer
 S:	Maintained
 L:	A-ci
 F:	**/lean-toolchain
@@ -189,3 +190,8 @@ L:	A-accelerator, #24
 PYTHON AND PYTORCH INTEROP
 S:	Planned
 L:	A-python, #26
+
+RATTLEOS EXPERIMENTS AND PROOF ADMISSION
+M:	@StarryEyedWanderer
+S:	Maintained
+F:	/rattleos/
