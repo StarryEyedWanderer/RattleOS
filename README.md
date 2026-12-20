@@ -1,3 +1,18 @@
+# RattleOS
+
+An independent experimental operating system built around Rattle and AnTT, with mandatory proof, success/failure, effect and resource contracts as its long-term goal.
+
+**Research prototype — QEMU only.** Milestone 14 demonstrated a restricted exact-machine-image proof gate; the full kernel, boot chain and hardware refinement are not yet verified. The community toolchain migration is a separate, fail-closed experiment.
+
+- [RattleOS project, build instructions and limitations](rattleos/README.md)
+- [OS milestone roadmap](rattleos/ROADMAP.md)
+- [Historical milestone scripts](rattleos/milestones/)
+- [RFX-P1 exact machine-path proof](rattleos/proofs/rattleos-rfx-p1.antt)
+
+This repository forks [Open Rattle](https://github.com/openrattleorg/rattle). The upstream README is preserved below for language/toolchain documentation and attribution.
+
+---
+
 # Open Rattle: open source Rattle you can contribute to
 
 [![GitHub stars](https://img.shields.io/github/stars/openrattleorg/rattle?style=flat)](https://github.com/openrattleorg/rattle/stargazers) [![Website](https://img.shields.io/badge/web-openrattle.org-c2410c)](https://openrattle.org/)
