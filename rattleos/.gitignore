@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.oantt
+*.theorem
+*.cache/
+*.elf
+*.img
+*.cpio.gz
+*.rpk
+*.log
+build/
+output/
