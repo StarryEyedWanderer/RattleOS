@@ -1,0 +1,26 @@
+name: RattleOS milestone or research proposal
+description: Discuss a new OS feature, proof obligation, or model.
+title: "[Proposal] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal and relevant milestone
+      description: What should the OS do, and where does it fit on the roadmap?
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Contract and proof obligations
+      description: Intended success, defined failures, resources, effects, assumptions, and what must be denied.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What positive proof/replay and negative tests would establish the claim?
+    validations:
+      required: true
