@@ -67,10 +67,12 @@ The active next step is to independently build a pinned Open Rattle version and 
 | `rattleos/proofs/` | Demo and exact-machine-image AnTT proof sources |
 | `rattleos/tools/` | Reproduction and migration utilities |
 | `rattleos/tests/` | Static repository integrity checks |
-| `rattle/`, `antt/`, `x86-model/`, `arm64-model/`, `stack/` | Inherited language, proof checker, models and experimental libraries |
+| `rattle/`, `antt/`, `x86-model/`, `arm64-model/` | Preserved language, proof checker, processor models and compiler dependencies |
+
+Only OS research and its toolchain are in the active tree. Unrelated upstream web/cloud libraries, website, project-management files and automation are available in a [historical reference branch](https://github.com/StarryEyedWanderer/RattleOS/tree/archive/pre-os-cleanup-2026-12-20). See [UPSTREAM.md](UPSTREAM.md) for the exact boundary and recovery instructions.
 
 ## Upstream and license
 
-RattleOS is an independent project forked from [Open Rattle](https://github.com/openrattleorg/rattle), which is based on [Anthropic Rattle](https://github.com/anthropics/rattle). We preserve their history, [original documentation](README.open-rattle.md), [license](LICENSE) and [notices](NOTICE). Apache-2.0 applies except where a more specific license or notice states otherwise. RattleOS is not affiliated with or endorsed by those projects.
+RattleOS is an independent project forked from [Open Rattle](https://github.com/openrattleorg/rattle), which is based on [Anthropic Rattle](https://github.com/anthropics/rattle). We preserve their history, [original documentation](https://github.com/StarryEyedWanderer/RattleOS/blob/cbd7943285c3ff3d7109b1c7038c316fc2039a63/README.open-rattle.md), [license](LICENSE) and [notices](NOTICE). Apache-2.0 applies except where a more specific license or notice states otherwise. RattleOS is not affiliated with or endorsed by those projects.
 
 Contributions, including AI-assisted work with clear disclosure, are welcome through focused pull requests. Please review the [contributing guide](CONTRIBUTING.md) before submitting changes to proofs or the trusted computing base.

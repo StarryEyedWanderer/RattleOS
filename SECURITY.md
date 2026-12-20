@@ -12,6 +12,6 @@ Do **not** publish exploitable details, private data, secrets or proof-forging i
 
 A useful private report includes the project commit, toolchain hashes, environment, expected guarantee, observed failure, and smallest safe reproduction. Distinguish a checker soundness issue from a missing assumption or unmodeled physical effect.
 
-For a flaw in inherited Rattle/AnTT rather than RattleOS itself, follow [Open Rattle's reporting guidance](https://github.com/openrattleorg/rattle/blob/main/SECURITY.md). The upstream security policy is preserved in [SECURITY.open-rattle.md](SECURITY.open-rattle.md).
+For a flaw in inherited Rattle/AnTT rather than RattleOS itself, follow [Open Rattle's reporting guidance](https://github.com/openrattleorg/rattle/blob/main/SECURITY.md). The corresponding policy at the fork snapshot is preserved in [the archived upstream security policy](https://github.com/StarryEyedWanderer/RattleOS/blob/cbd7943285c3ff3d7109b1c7038c316fc2039a63/SECURITY.open-rattle.md).
 
 Do not interpret documentation or CI passing as a production security claim. See [the current assurance boundary](rattleos/docs/ASSURANCE.md).

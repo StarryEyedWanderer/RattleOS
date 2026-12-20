@@ -33,7 +33,7 @@ For executable changes, include exact compiler/checker identities, source and lo
 
 Changes to admission policy, boot/loader logic, the machine model, proof checker, compiler, runtime, linker, proof cache, native extensions, dependency identities or hardware assumptions need a **Soundness** explanation and maintainer review. Specify what the change could invalidate and how the invariant is established. Missing evidence is a blocker, not a reason to switch to unchecked execution.
 
-Inherited Open Rattle tooling is retained in the fork. Its [original contribution guide](CONTRIBUTING.open-rattle.md) provides language-specific context; its auto-merge and ownership policies are **not** a RattleOS decision to approve code. See [UPSTREAM.md](UPSTREAM.md).
+The compiler and proof-toolchain source trees are retained intact. The [original upstream contribution guide](https://github.com/StarryEyedWanderer/RattleOS/blob/cbd7943285c3ff3d7109b1c7038c316fc2039a63/CONTRIBUTING.open-rattle.md) is available in the historical snapshot. RattleOS does not use upstream's automatic merge, deployment, or issue-management bots. See [UPSTREAM.md](UPSTREAM.md). CODEOWNERS identifies the reviewer; mandatory review is a project policy rather than a claim that GitHub branch protection is enabled.
 
 Separate vulnerability and soundness reports from normal issues; follow [SECURITY.md](SECURITY.md).
 

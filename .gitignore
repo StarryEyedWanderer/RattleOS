@@ -1,4 +1,3 @@
+# Python-generated caches and bytecode
 __pycache__/
-
-# Cloudflare wrangler cache, left by tools/maintainer/deploy-site.sh
-/.wrangler/
+*.py[cod]

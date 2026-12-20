@@ -1,197 +1,22 @@
-RattleOS fork maintainers
-========================
+RattleOS maintainers
+====================
 
-This file works like the Linux kernel's MAINTAINERS file: it says who looks
-after each part of the tree, and how well it is looked after. To find who
-reviews a change, match its paths against the F: lines below.
-.github/CODEOWNERS is what GitHub enforces; this file is the human map.
+Repository maintainer: @StarryEyedWanderer
 
-Want to maintain an area? Contribute to it for a while, then open a PR that
-adds yourself under M:. Areas marked "Orphan" have nobody and are the best
-place to start. Rust's teams and Linux's subsystems both grew this way.
+Scope                         Paths
+----------------------------- ------------------------------------------
+Operating system research     rattleos/
+Compiler and language         rattle/
+Proof checker and libraries   antt/
+Machine models                x86-model/, arm64-model/
+Build templates and helpers   docs/templates/, tools/
+Project policy and automation root documentation, .github/
 
-Fields:
-  M: Maintainer (GitHub handle). Reviews and merges changes to the area.
-  R: Designated reviewer. Asked to review, does not merge.
-  S: Status, one of:
-       Maintained   Someone looks after it.
-       Odd fixes    Someone will merge fixes, but nobody is working on it.
-       Orphan       No maintainer. Volunteers welcome.
-       Planned      Doesn't exist yet: see ROADMAP.md and the issue.
-  L: Where to discuss (issue label or tracking issue).
-  F: Files and folders (a trailing / means everything below). A leading /
-     or **/ marks an exact owned CODEOWNERS rule for the drift check. Plain
-     paths are the human map, not new review rules. The * entry is the fallback.
+The repository maintainer is the current review contact for every area;
+there are no separately designated subsystem maintainers. CODEOWNERS requests
+their review. For trust-sensitive changes, the contribution guide requires
+a Soundness explanation and review. Branch protection is not assumed.
 
-Inherited ownerless selectors are preserved for upstream tooling compatibility.
-RattleOS does not adopt upstream's automatic merge policy. The inherited
-language roadmap, issue numbers and labels below refer to Open Rattle; OS
-work has a separate roadmap under rattleos/. For example, stack/ is
-maintained by @StarryEyedWanderer but stays open except for its explicit owned subpaths.
-
-Which paths are trusted base is in .github/CODEOWNERS alone, not here:
-the trusted-base check reads that list (CONTRIBUTING.md, "The trusted base").
-The drift check reads its ownerless exceptions and existing rule order as-is;
-rooted F: entries mirror the owned selectors so missing rules are detectable.
-
-THE WHOLE TREE (fallback)
-M:	@StarryEyedWanderer
-S:	Maintained
-F:	*
-
-PROJECT PROCESS AND DOCS
-M:	@StarryEyedWanderer
-S:	Maintained
-L:	A-docs
-F:	README.md
-F:	CONTRIBUTING.md
-F:	ROADMAP.md
-F:	SECURITY.md
-F:	MAINTAINERS
-F:	rfcs/
-F:	site/
-
-STACK: UI, SERVER AND CLOUD LIBRARIES
-M:	@StarryEyedWanderer
-S:	Maintained
-L:	A-ui
-F:	stack/
-F:	/stack/crypto/
-F:	/stack/tls/
-
-CI AND GITHUB ACTIONS
-M:	@StarryEyedWanderer
-S:	Maintained
-L:	A-ci
-F:	/.github/
-
-ANTT KERNELS AND CORE
-M:	@StarryEyedWanderer
-S:	Odd fixes
-L:	A-antt
-F:	/antt/kernels/
-F:	/antt/crates/antt-core/
-F:	/antt/crates/antt-terms/
-F:	/antt/crates/antt-formats/
-F:	/antt/lib/
-F:	/antt/tools/
-F:	/antt/devloop.sh
-F:	/antt/Cargo.lock
-F:	/antt/rust-toolchain.toml
-
-ANTT ELABORATOR AND NATIVE EXTENSIONS
-M:	@StarryEyedWanderer
-S:	Odd fixes
-L:	A-antt
-F:	/antt/crates/antt-elab/
-F:	/antt/crates/antt-native/
-
-ANTT TOOLS, LIBRARY AND DOCS
-S:	Orphan
-L:	A-antt
-F:	antt/crates/
-F:	antt/mathlib/
-F:	antt/docs/
-F:	antt/editors/
-
-RATTLE PROGRAM LOGIC AND LIBRARY CONTRACTS
-M:	@StarryEyedWanderer
-S:	Odd fixes
-L:	A-rattle
-F:	/rattle/logic/
-F:	/rattle/library/
-
-RATTLE COMPILER, BOOTSTRAP AND BUILD
-M:	@StarryEyedWanderer
-S:	Odd fixes
-L:	A-rattle
-F:	/rattle/compiler/
-F:	/rattle/bootstrap/
-F:	/rattle/bazel/
-F:	/rattle/reference/
-
-RATTLE EXAMPLES, TESTS AND DOCS
-S:	Orphan
-L:	A-rattle
-F:	rattle/examples/
-F:	rattle/tests/
-F:	rattle/docs/
-
-X86-64 PROCESSOR AND LINUX MODELS
-M:	@StarryEyedWanderer
-S:	Odd fixes
-L:	O-linux
-F:	/x86-model/x86/
-F:	/x86-model/x86-user/
-F:	/x86-model/lakefile.lean
-F:	x86-model/x86-run/
-
-X86 DEMOS AND EXAMPLES
-S:	Orphan
-F:	x86-model/x86-demo/
-F:	x86-model/x86-examples/
-
-ARM64 PROCESSOR MODEL
-M:	@StarryEyedWanderer
-S:	Odd fixes
-L:	O-arm64
-F:	arm64-model/
-
-REPOSITORY TOOLS AND SKILLS
-M:	@StarryEyedWanderer
-S:	Maintained
-L:	A-ci
-F:	/tools/
-F:	skills/
-
-CROSS-TREE TOOLCHAINS AND VENDORED SOURCES
-M:	@StarryEyedWanderer
-S:	Maintained
-L:	A-ci
-F:	**/lean-toolchain
-F:	**/third_party/
-
-ARM64 (AARCH64) TARGET
-S:	Planned
-L:	O-arm64, #1, #7, #21
-
-RISC-V TARGET
-S:	Planned
-L:	O-riscv, #14
-
-MACOS (APPLE SILICON)
-S:	Planned
-L:	O-macos, #15
-
-WINDOWS (X86-64 AND ARM64)
-S:	Planned
-L:	O-windows, #16, #17
-
-IOS AND IPADOS
-S:	Planned
-L:	O-ios, #18
-
-ANDROID
-S:	Planned
-L:	O-android, #19
-
-WEBASSEMBLY
-S:	Planned
-L:	O-wasm, #20
-
-GPU COMPUTE (CUDA-COMPATIBLE, ROCM, VULKAN, OPENCL/SYCL, METAL)
-S:	Planned
-L:	A-gpu, #22
-
-ML ACCELERATORS (TPU, TRAINIUM)
-S:	Planned
-L:	A-accelerator, #24
-
-PYTHON AND PYTORCH INTEROP
-S:	Planned
-L:	A-python, #26
-
-RATTLEOS EXPERIMENTS AND PROOF ADMISSION
-M:	@StarryEyedWanderer
-S:	Maintained
-F:	/rattleos/
+Use the RattleOS issue tracker for normal development and the security policy
+for potential soundness or isolation vulnerabilities. See UPSTREAM.md for
+the archival and import policy.

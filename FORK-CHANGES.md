@@ -1,19 +1,25 @@
 # What this fork changes in upstream's files
 
+The table below preserves Open Rattle's inherited source-modification inventory. RattleOS's project cleanup archives unrelated files without rewriting the Git history or changing compiler and model trees. See [UPSTREAM.md](UPSTREAM.md) for the complete snapshot and pruning boundary.
+
 Open Rattle adds files freely, but every file it **edits, renames or deletes** from [anthropics/rattle](https://github.com/anthropics/rattle) is listed here with the reason. Each one can conflict when we merge upstream, and Apache 2.0 section 4(b) asks that changed files say so.
 
 Rules:
 
 - Prefer a new file to an edit of an upstream file: wrap, don't edit.
-- An edit, rename or delete of an upstream file adds or updates its row here in the same PR. `.github/scripts/fork_changes.py` checks this list against the real diff from upstream.
+- An edit, rename or delete of an upstream file adds or updates its row here in the same PR. The old upstream inventory checker is preserved in the archived snapshot, not run as active RattleOS CI.
 - When upstream takes one of these changes, the row goes away.
 
 | File | Change | Why |
 |---|---|---|
-| `AGENTS.md` | edited | Point agents at this fork's process and checks |
-| `CLAUDE.md` | edited | This fork's merge rules: topic branch, PR, CI, merge commit |
+| `AGENTS.md` | edited | Replace inherited process guidance with RattleOS-specific proof and review rules |
+| `CLAUDE.md` | removed from main | Upstream-specific merge guidance archived; use AGENTS.md and CONTRIBUTING.md |
 | `NOTICE` | edited | Upstream notices kept; community fork and RattleOS attribution added |
-| `README.md` | edited | Fork/project identity and navigation; RattleOS front page, upstream README preserved separately |
+| `README.md` | edited | RattleOS front page; original upstream README preserved in historical snapshot |
+| `skills/` | removed from main | Upstream contributor skills remain in the historical snapshot |
+| `site/`, `stack/`, `rfcs/`, `reviews/` | removed from main | Upstream-only website, app stack, and project materials archived |
+| Root upstream planning, governance and checklists | removed from main | Original files preserved on archival branch |
+| `.github/`, `tools/` | pruned | Upstream automation and maintenance scripts archived; OS static workflow and no-core check kept |
 | `rattle/REPO.bazel` | edited | `tests/packages` is a module of its own (#69) |
 | `rattle/docs/REFERENCE.md` | edited | How to use a package through Buzztail (#69) |
 | `rattle/examples/zlib/benchmark/README.md` | edited | Document the warm-up for large files (#90) |
