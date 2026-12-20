@@ -1,23 +1,17 @@
-# Security and soundness
+# Security and proof soundness
 
-For a proof assistant, the worst bug is a soundness bug: AnTT says something is proved when it is not. We treat those as security issues.
+## Supported status
 
-## What counts
+RattleOS is a development-only, QEMU research prototype, not a supported production OS. There is no security-certified release or guarantee of compatibility with physical machines. The original Rattle toolchain also describes known trust assumptions and limitations.
 
-- AnTT admits a false theorem, or a proof that should fail.
-- The cache reuses a result it should have checked again, so a broken proof passes.
-- A bug in the trusted base (see [CONTRIBUTING.md](CONTRIBUTING.md#the-trusted-base)) that could make a check pass wrongly.
-- A Rattle program whose proved property does not hold when it runs.
-- Ordinary security bugs too, such as a crash or code execution caused by reading a crafted file.
+Treat a false proof being accepted, a proof-to-bytes mismatch, a grant exceeding the proven bound, an admission bypass, cache confusion, or unauthorized executable mapping as a security/soundness issue even if it has no demonstrated exploit.
 
-## How to report
+## Reporting
 
-Report it privately: open a [security advisory](https://github.com/openrattleorg/rattle/security/advisories/new) on this repository. Please include the smallest input you can that shows the bug, the commit you used, and your platform.
+Do **not** publish exploitable details, private data, secrets or proof-forging inputs in a public issue. If GitHub's private vulnerability reporting is available, use the [private vulnerability report form](https://github.com/StarryEyedWanderer/RattleOS/security/advisories/new). If it is unavailable, open a minimal public issue asking for a private reporting channel, without the details, and wait for a maintainer to establish one.
 
-Please don't open a public issue or pull request for a soundness bug before we have had a chance to look at it. We'll reply within a week, work on a fix with you, and credit you unless you'd rather not be named.
+A useful private report includes the project commit, toolchain hashes, environment, expected guarantee, observed failure, and smallest safe reproduction. Distinguish a checker soundness issue from a missing assumption or unmodeled physical effect.
 
-## Bugs that are also upstream
+For a flaw in inherited Rattle/AnTT rather than RattleOS itself, follow [Open Rattle's reporting guidance](https://github.com/openrattleorg/rattle/blob/main/SECURITY.md). The upstream security policy is preserved in [SECURITY.open-rattle.md](SECURITY.open-rattle.md).
 
-Most of this code comes from [anthropics/rattle](https://github.com/anthropics/rattle), so a bug here is often a bug there too. Reports of upstream bugs are welcome here. We'll fix them in this fork, and forward them to Anthropic if and when upstream accepts reports.
-
-Reports may come from people, from AI agents, or from both working together. Please say which, as for any contribution.
+Do not interpret documentation or CI passing as a production security claim. See [the current assurance boundary](rattleos/docs/ASSURANCE.md).
