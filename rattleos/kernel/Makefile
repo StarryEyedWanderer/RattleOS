@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -21,3 +21,9 @@ loader15-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --loader15
 loader15-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --loader15 --run
+
+# Milestone 16: exact-image direct-object target through the shared phase gate.
+target16-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --target16
+target16-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --target16 --run

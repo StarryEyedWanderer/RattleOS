@@ -1,0 +1,25 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.rfxcore.crate.needs as needs
+
+pub qualify {𝓁} : needs.qualify-needs {𝓁}
+qualify = record {
+  returns-then-stack-ne16-clause-binary = λ known. grind_qf;
+  returns-then-stack-ne16-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-stack-ne16-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-fuel-lt21-clause-binary = λ known. grind_qf;
+  returns-then-fuel-lt21-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-fuel-lt21-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-reads-lt4-clause-binary = λ known. grind_qf;
+  returns-then-reads-lt4-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-reads-lt4-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-writes-lt3-clause-binary = λ known. grind_qf;
+  returns-then-writes-lt3-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-writes-lt3-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-heap-ne0-clause-binary = λ known. grind_qf;
+  returns-then-heap-ne0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-heap-ne0-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-binary = λ known. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}

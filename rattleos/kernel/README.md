@@ -17,6 +17,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `userspace/` | Ring-3 state and runtime composition |
 | `admission/` | Package identity, admission proof, W^X loader, fixed RCS-1 reference and conformance |
 | `loader/` | Milestone 15 phase proof, exact leaf, replacement loader adapter and conformance (separate development target) |
+| `target/` | Milestone 16 RFX-2 ABI proof, two exact direct-object layouts, unified phase-gated execution and conformance |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -119,7 +120,7 @@ make -C rattleos/kernel candidate-build
 Host proof replay (including migration, package, loader and AnTT checks)
 uses all CPUs in the build process's affinity mask by default. Override with
 `RATTLE_THREADS=12 make -C rattleos/kernel candidate-run` or use the same
-setting with `loader15-run` and `*-build`. More workers can require more RAM;
+setting with `loader15-run`, `target16-run` and `*-build`. More workers can require more RAM;
 exact theorem, verdict, machine-leaf and negative checks remain mandatory.
 The resolved worker count is logged and recorded in evidence.json.
 The historical reproduction targets remain pinned to their original settings;
@@ -199,3 +200,21 @@ normal success-port shutdown on revision `e5ea619f834a9bfdae129ca576d039d7cd48b8
 This is not independently attested. The new automatic host thread setting
 is separate from this reported run and still needs full candidate replay.
 See [loader contract, evidence and remaining trust boundaries](loader/README.md).
+
+## Milestone 16 freestanding target integration
+
+```sh
+make -C rattleos/kernel target16-run
+# Build and replay without starting QEMU:
+make -C rattleos/kernel target16-build
+```
+
+This development profile shares the six-phase loader with the RPK reference
+leaves and admits only two independently checked exact 83-byte RFX-2 layouts
+of the same three-function program. A new total Rattle ABI grant contract
+checks the 16-byte extra stack floor, sufficient modeled instruction/data
+access budgets, and zero heap; the existing admission leaf checks mode,
+identity and frames. Host tests exercised the alternate machine proof,
+negative proof controls, 248,832 ABI vectors, 204,394 direct-object calls
+and the final kernel link using historical artifacts. Fresh candidate replay
+and QEMU conformance remain pending. See the [RFX-2 target contract](target/README.md).

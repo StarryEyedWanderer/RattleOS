@@ -50,7 +50,7 @@ def link_and_test_build(out, elf_leaf):
              "loader-leaf.o", "-o", "loader-test", cwd=out)
 
 
-def prepare(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf):
+def prepare_leaf(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf):
     print("Replaying milestone 15 loader transition theorem...", flush=True)
     src = LOADER/"proof"
     prove(base.sandbox_command(bwrap, tools, repo, src, out), out, "loadercore", "loader")
@@ -63,4 +63,8 @@ def prepare(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf):
             "Loader machine code differs; review required")
     (out/"loader.bin").write_bytes(code)
     print("[PASS] Fresh proved loader verdict contains exact historical audited code", flush=True)
+
+
+def prepare(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf):
+    prepare_leaf(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf)
     link_and_test_build(out, elf_leaf)

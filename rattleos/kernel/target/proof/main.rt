@@ -1,0 +1,23 @@
+// RFX-2's restricted ABI resource grant: one exact 16-byte stack floor,
+// sufficient static instruction/read/write budgets, and no heap.
+#[inline(never)]
+#[total]
+pub fn qualify(stack: u32, fuel: u32, reads: u32, writes: u32, heap: u32) -> u32
+    ensures binary { result ≤ 1 }
+    ensures sound { (result ≡ 1) → (stack ≡ 16) × (21 ≤ fuel) × (4 ≤ reads) × (3 ≤ writes) × (heap ≡ 0) }
+    ensures complete { ((stack ≡ 16) × (21 ≤ fuel) × (4 ≤ reads) × (3 ≤ writes) × (heap ≡ 0)) → result ≡ 1 }
+{
+    if stack != 16 { return 0; }
+    if fuel < 21 { return 0; }
+    if reads < 4 { return 0; }
+    if writes < 3 { return 0; }
+    if heap != 0 { return 0; }
+    1
+}
+fn main() -> u8 {
+    if qualify(16,21,4,3,0)!=1 { return 1; }
+    if qualify(15,21,4,3,0)!=0 { return 2; }
+    if qualify(16,20,4,3,0)!=0 { return 3; }
+    if qualify(16,21,4,3,1)!=0 { return 4; }
+    0
+}

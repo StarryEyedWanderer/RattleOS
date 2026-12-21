@@ -376,7 +376,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.home()/"src/open-rattle-candidate")
     parser.add_argument("--run", action="store_true", help="Boot offline QEMU after all candidate checks")
-    parser.add_argument("--loader15", action="store_true", help="Enable the milestone 15 loader foundation profile")
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument("--loader15", action="store_true", help="Enable the milestone 15 loader foundation profile")
+    profiles.add_argument("--target16", action="store_true", help="Enable the milestone 16 freestanding target profile")
     a = parser.parse_args()
     threads = proof_threads()
     # Resolve auto once before creating sandboxes. Every fresh replay, including
@@ -393,7 +395,7 @@ def main():
     check_checkout(repo)
     outroot = K/"build"
     outroot.mkdir(exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
+    work = Path(tempfile.mkdtemp(prefix="target16-kernel-" if a.target16 else "loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
     out = work/"out"
     out.mkdir()
     print(f"Candidate workspace: {work}", flush=True)
@@ -426,7 +428,10 @@ def main():
         base.py(exporter, "extract", out/(name+"-linux"), out/leaf)
         base.check_hash(out/leaf, base.CHECKS[leaf])
     generated = prepare_candidate_package(rpk, package, out)
-    if a.loader15:
+    if a.target16:
+        import target_build
+        target_build.prepare(repo, tools, bwrap, work, out, evidence, prove, negative_proof, elf_leaf)
+    elif a.loader15:
         import loader_build
         loader_build.prepare(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf)
     else:
@@ -438,9 +443,12 @@ def main():
         base.run(*box, f"/out/{name}")
         print(f"[PASS] {name}", flush=True)
     print("[PASS] 404096 resource transitions cross-checked", flush=True)
-    if a.loader15:
+    if a.loader15 or a.target16:
         base.run(*box, "/out/loader-test")
         print("[PASS] Loader transition native tests: 263475 vectors and six-phase sequence", flush=True)
+    if a.target16:
+        base.run(*box, "/out/rfx-test")
+        print("[PASS] RFX-2: 248832 ABI vectors; 204394 direct-object calls over two layouts", flush=True)
     check_logic(repo, work, out)
     for name, want in TOOL_HASHES.items():
         base.check_hash(tools/name, want)
@@ -451,11 +459,19 @@ def main():
               "toolchain_sha256": TOOL_HASHES,
               "logic_sha256": {n:base.digest(out/n) for n in ("logic.args","logic.hashes")},
               "artifacts_sha256": {p.name:base.digest(p) for p in sorted(out.iterdir()) if p.is_file()}}
-    if a.loader15:
+    if a.loader15 or a.target16:
         result["kernel_profile"] = "loader15-development-only"
         result["loader_proof"] = "passed; exact audited 34-byte leaf"
         result["kernel_negative_proofs"] = 4
         result["loader_native_vectors"] = 263475
+    if a.target16:
+        result["kernel_profile"] = "target16-development-only"
+        result["kernel_negative_proofs"] = 5
+        result["rfx_machine_model"] = "two exact layouts; original and alternate checked"
+        result["rfx_alternate_negative_models"] = 2
+        result["rfx_abi_vectors"] = 248832
+        result["rfx_native_calls"] = 204394
+        result["rfx_grant"] = target_build.MINIMUM
     def record():
         out.joinpath("evidence.json").write_text(json.dumps(result, indent=2)+"\n")
     out.joinpath("kernel.sha256").write_text(base.digest(out/"kernel.elf")+"\n")
@@ -470,6 +486,8 @@ def main():
         print("[PASS] Candidate kernel boot and shutdown conformance", flush=True)
         if a.loader15:
             print("[PASS] Milestone 15 loader foundation boot and shutdown conformance", flush=True)
+        if a.target16:
+            print("[PASS] Milestone 16 freestanding target boot and shutdown conformance", flush=True)
 
 
 if __name__ == "__main__":

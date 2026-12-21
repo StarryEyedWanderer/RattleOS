@@ -6,7 +6,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 15 — loader foundation demonstrated in QEMU; trust reduction pending |
+| Research prototype | x86-64 / QEMU | Milestone 16 — restricted freestanding target integration implemented; candidate/QEMU conformance pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
@@ -14,6 +14,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 - [Build the standalone kernel](rattleos/kernel/README.md)
 - [Milestone 15 loader foundation](rattleos/kernel/loader/README.md)
+- [Milestone 16 freestanding target and ABI](rattleos/kernel/target/README.md)
 - [Reproduce the historical experiments](rattleos/README.md)
 - [Roadmap and acceptance criteria](rattleos/ROADMAP.md)
 - [Architecture and verification boundaries](rattleos/docs/ARCHITECTURE.md)
@@ -74,6 +75,14 @@ make -C rattleos/kernel loader15-run
 ```
 
 Candidate proof replay defaults to all CPUs available to the host process; set `RATTLE_THREADS=12` before the command to reduce memory pressure. The guest remains one vCPU. This adds a total Rattle phase-transition theorem and an audited exact machine leaf to the actual loader path; the full privileged adapter and boot chain are not formally verified. See the [loader contract and evidence](rattleos/kernel/loader/README.md).
+
+The new RFX-2 target integrates the three-function direct-object program into the actual loader, with two distinct exact linked images and explicit ABI grants. Historical source/alternate machine proofs, negative controls, native calls and final-image checks passed locally; fresh candidate replay and QEMU conformance remain pending.
+
+```bash
+make -C rattleos/kernel target16-run
+```
+
+See the [target contract and evidence](rattleos/kernel/target/README.md). This remains a restricted embedded program profile, not general Rattle userspace compilation.
 
 ## Repository layout
 
