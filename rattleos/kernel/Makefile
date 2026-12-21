@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -33,3 +33,9 @@ memory17-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --memory17
 memory17-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --memory17 --run
+
+# Milestone 18: actual finite tick grants and proved interrupt classifier.
+irq18-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --irq18
+irq18-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --irq18 --run

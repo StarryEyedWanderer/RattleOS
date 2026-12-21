@@ -68,11 +68,11 @@ def compose(out):
     p=out/"kernel17.c";p.write_text(source);return p
 
 
-def link_and_test_build(out,elf_leaf):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_name="boot17.S"):
     for n,(code,sha) in LEAVES.items():
         base.check_hash(out/(n+".bin"),sha)
     base.run("as","--64",MEM/"leaves.S","-o","memory17-leaves.o",cwd=out)
-    target.link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=("memory17-leaves.o",),boot_name="boot17.S")
+    target.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,extra_objects=("memory17-leaves.o",*extra_objects),boot_name=boot_name)
     raw=(out/"kernel64.elf").read_bytes()
     for n,(code,sha) in LEAVES.items():
         elf_leaf(raw,"rattle_mem_"+n,code)
@@ -81,7 +81,7 @@ def link_and_test_build(out,elf_leaf):
         "memory17-leaves.o","-o","memory17-test",cwd=out)
 
 
-def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+def prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     target.prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     src=MEM/"proof"
     prove(base.sandbox_command(bwrap,tools,repo,src,out),out,"memcore","memory17")
@@ -97,4 +97,8 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
         require(hashlib.sha256(actual).hexdigest()==sha,"Memory17 code changed")
         (out/(n+".bin")).write_bytes(actual)
     print("[PASS] Fresh full-width ownership, flags and frame-pair proofs; exact audited leaves",flush=True)
+
+
+def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+    prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     link_and_test_build(out,elf_leaf)

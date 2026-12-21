@@ -1,0 +1,114 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.irqcore.crate.needs as needs
+
+pub worker_grant {𝓁} : needs.worker_grant-needs {𝓁}
+worker_grant = record {
+  returns-then-id-eq0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-id-eq0-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-id-gt2-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-id-gt2-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-amount-gt1000-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-amount-gt1000-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}
+
+pub budget_after {𝓁} : needs.budget_after-needs {𝓁}
+budget_after = record {
+  overflow_sub-result = λ known. grind_qf;
+  returns-then-remaining-eq0-clause-monotone = λ known. grind_qf;
+  returns-then-remaining-eq0-clause-exhausted = λ known. λ allowed. grind_qf;
+  returns-then-remaining-eq0-clause-charged = λ known. λ allowed. grind_qf;
+  returns-clause-monotone = λ known. grind_qf;
+  returns-clause-exhausted = λ known. λ allowed. grind_qf;
+  returns-clause-charged = λ known. λ allowed. grind_qf;
+}
+
+pub route {𝓁} : needs.route-needs {𝓁}
+route = record {
+  returns-then-observed-ne1-clause-range = λ known. grind_qf;
+  returns-then-observed-ne1-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-observed-ne1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-observed-ne1-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-observed-ne1-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-observed-ne1-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-observed-ne1-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-exact-gt1-clause-range = λ known. grind_qf;
+  returns-then-exact-gt1-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-exact-gt1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-exact-gt1-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-exact-gt1-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-exact-gt1-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-exact-gt1-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-cpl-ne3-clause-range = λ known. grind_qf;
+  returns-then-cpl-ne3-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-cpl-ne3-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-cpl-ne3-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-cpl-ne3-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-cpl-ne3-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-cpl-ne3-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq32-clause-range = λ known. grind_qf;
+  returns-then-vector-eq32-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq32-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq32-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq32-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq32-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq32-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq36-clause-range = λ known. grind_qf;
+  returns-then-vector-eq36-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq36-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq36-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq36-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq36-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq36-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq39-clause-range = λ known. grind_qf;
+  returns-then-vector-eq39-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq39-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq39-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq39-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq39-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq39-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq47-clause-range = λ known. grind_qf;
+  returns-then-vector-eq47-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq47-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq47-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq47-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq47-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq47-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq3-clause-range = λ known. grind_qf;
+  returns-then-vector-eq3-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq3-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq3-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq3-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq3-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-vector-eq3-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-clause-range = λ known. grind_qf;
+  returns-then-exact-eq1-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-cpl-eq0-clause-range = λ known. grind_qf;
+  returns-then-cpl-eq0-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-cpl-eq0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-cpl-eq0-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-cpl-eq0-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-cpl-eq0-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-cpl-eq0-clause-user = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-2-clause-range = λ known. grind_qf;
+  returns-then-exact-eq1-2-clause-guard = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-2-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-2-clause-timer = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-2-clause-wp = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-2-clause-ret = λ known. λ allowed. grind_qf;
+  returns-then-exact-eq1-2-clause-user = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-guard = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-timer = λ known. λ allowed. grind_qf;
+  returns-clause-wp = λ known. λ allowed. grind_qf;
+  returns-clause-ret = λ known. λ allowed. grind_qf;
+  returns-clause-user = λ known. λ allowed. grind_qf;
+}

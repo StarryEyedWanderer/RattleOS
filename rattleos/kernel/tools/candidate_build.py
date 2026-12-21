@@ -380,6 +380,7 @@ def main():
     profiles.add_argument("--loader15", action="store_true", help="Enable the milestone 15 loader foundation profile")
     profiles.add_argument("--target16", action="store_true", help="Enable the milestone 16 freestanding target profile")
     profiles.add_argument("--memory17", action="store_true", help="Enable milestone 17 ownership and privilege profile")
+    profiles.add_argument("--irq18", action="store_true", help="Enable milestone 18 interrupt and scheduler profile")
     a = parser.parse_args()
     threads = proof_threads()
     # Resolve auto once before creating sandboxes. Every fresh replay, including
@@ -396,7 +397,7 @@ def main():
     check_checkout(repo)
     outroot = K/"build"
     outroot.mkdir(exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="memory17-kernel-" if a.memory17 else "target16-kernel-" if a.target16 else "loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
+    work = Path(tempfile.mkdtemp(prefix="irq18-kernel-" if a.irq18 else "memory17-kernel-" if a.memory17 else "target16-kernel-" if a.target16 else "loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
     out = work/"out"
     out.mkdir()
     print(f"Candidate workspace: {work}", flush=True)
@@ -429,7 +430,11 @@ def main():
         base.py(exporter, "extract", out/(name+"-linux"), out/leaf)
         base.check_hash(out/leaf, base.CHECKS[leaf])
     generated = prepare_candidate_package(rpk, package, out)
-    if a.memory17:
+    if a.irq18:
+        import irq_build
+        import target_build
+        irq_build.prepare(repo, tools, bwrap, work, out, evidence, prove, negative_proof, elf_leaf)
+    elif a.memory17:
         import memory_build
         import target_build
         memory_build.prepare(repo, tools, bwrap, work, out, evidence, prove, negative_proof, elf_leaf)
@@ -448,15 +453,18 @@ def main():
         base.run(*box, f"/out/{name}")
         print(f"[PASS] {name}", flush=True)
     print("[PASS] 404096 resource transitions cross-checked", flush=True)
-    if a.loader15 or a.target16 or a.memory17:
+    if a.loader15 or a.target16 or a.memory17 or a.irq18:
         base.run(*box, "/out/loader-test")
         print("[PASS] Loader transition native tests: 263475 vectors and six-phase sequence", flush=True)
-    if a.target16 or a.memory17:
+    if a.target16 or a.memory17 or a.irq18:
         base.run(*box, "/out/rfx-test")
         print("[PASS] RFX-2: 248832 ABI vectors; 204394 direct-object calls over two layouts", flush=True)
-    if a.memory17:
+    if a.memory17 or a.irq18:
         base.run(*box, "/out/memory17-test")
         print("[PASS] Memory17: 6561 ownership vectors, 257 flag vectors, 16785412 frame-pair vectors", flush=True)
+    if a.irq18:
+        base.run(*box, "/out/irq18-test")
+        print("[PASS] IRQ18: 6018 grant vectors, 66560 debit vectors, 24960 route vectors, 4225 composed schedules", flush=True)
     check_logic(repo, work, out)
     for name, want in TOOL_HASHES.items():
         base.check_hash(tools/name, want)
@@ -467,12 +475,12 @@ def main():
               "toolchain_sha256": TOOL_HASHES,
               "logic_sha256": {n:base.digest(out/n) for n in ("logic.args","logic.hashes")},
               "artifacts_sha256": {p.name:base.digest(p) for p in sorted(out.iterdir()) if p.is_file()}}
-    if a.loader15 or a.target16 or a.memory17:
+    if a.loader15 or a.target16 or a.memory17 or a.irq18:
         result["kernel_profile"] = "loader15-development-only"
         result["loader_proof"] = "passed; exact audited 34-byte leaf"
         result["kernel_negative_proofs"] = 4
         result["loader_native_vectors"] = 263475
-    if a.target16 or a.memory17:
+    if a.target16 or a.memory17 or a.irq18:
         result["kernel_profile"] = "target16-development-only"
         result["kernel_negative_proofs"] = 5
         result["rfx_machine_model"] = "two exact layouts; original and alternate checked"
@@ -480,11 +488,16 @@ def main():
         result["rfx_abi_vectors"] = 248832
         result["rfx_native_calls"] = 204394
         result["rfx_grant"] = target_build.MINIMUM
-    if a.memory17:
+    if a.memory17 or a.irq18:
         result["kernel_profile"] = "memory17-development-only"
         result["kernel_negative_proofs"] = 8
         result["memory17_native_vectors"] = {"ownership": 6561, "flags": 257, "pairs": 4097**2+3}
         result["memory17_scope"] = "single CPU, fixed 3584-frame pool; source proof + exact bytes; hardware claims require boot"
+    if a.irq18:
+        result["kernel_profile"] = "irq18-development-only"
+        result["kernel_negative_proofs"] = 11
+        result["irq18_native_vectors"] = {"grant":6018,"debit":66560,"route":24960,"schedules":4225}
+        result["irq18_scope"] = "single CPU; finite serviced PIT-tick grants and observed interrupt classification, not wall time/hardware proof"
     def record():
         out.joinpath("evidence.json").write_text(json.dumps(result, indent=2)+"\n")
     out.joinpath("kernel.sha256").write_text(base.digest(out/"kernel.elf")+"\n")
@@ -503,6 +516,8 @@ def main():
             print("[PASS] Milestone 16 freestanding target boot and shutdown conformance", flush=True)
         if a.memory17:
             print("[PASS] Milestone 17 memory and privilege boot and shutdown conformance", flush=True)
+        if a.irq18:
+            print("[PASS] Milestone 18 interrupt and scheduler boot and shutdown conformance", flush=True)
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `loader/` | Milestone 15 phase proof, exact leaf, replacement loader adapter and conformance (separate development target) |
 | `target/` | Milestone 16 RFX-2 ABI proof, two exact direct-object layouts, unified phase-gated execution and conformance |
 | `memory17/` | Milestone 17 ownership and PTE flag proof, physical frame-pair check, supervisor alias protection and conformance |
+| `sched18/` | Milestone 18 finite grants, exact tick debit, interrupt routing, frame validation and hardware timer test harness |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -228,4 +229,14 @@ make -C rattleos/kernel memory17-run
 make -C rattleos/kernel memory17-build
 ```
 
-This profiles the fixed 3,584-frame pool with 4 KiB supervisor NX aliases, a proved ownership state transition, exact PTE flags and distinct bounded frame IDs. Sealed executable frames are supervisor RO+NX while user RX; the inactive user hierarchy is destroyed before unseal, scrub and release. The boot checks include a real deliberate supervisor write-protection page fault. Host historical proof/negative cases, native tests and kernel link passed; fresh candidate replay and QEMU are pending. No general page-table or hardware theorem is claimed. See the [memory profile and test instructions](memory17/README.md).
+This profiles the fixed 3,584-frame pool with 4 KiB supervisor NX aliases, a proved ownership state transition, exact PTE flags and distinct bounded frame IDs. Sealed executable frames are supervisor RO+NX while user RX; the inactive user hierarchy is destroyed before unseal, scrub and release. The boot checks include a real deliberate supervisor write-protection page fault. Host historical proof/negative cases, native tests and kernel link passed; fresh candidate replay and QEMU conformance were subsequently reported successful by the user, including two actual WP probes and no outstanding loader roles. No general page-table or hardware theorem is claimed. See the [memory profile and test instructions](memory17/README.md).
+
+## Milestone 18 interrupt and scheduling foundation
+
+```sh
+make -C rattleos/kernel irq18-run
+# Build only:
+make -C rattleos/kernel irq18-build
+```
+
+The previous profiles are preserved. Worker starts now have finite proved grants, charged by the actual PIT IRQ through the same total debit rule used for the fixed userspace budget. A full-width proved classifier governs the kernel/user interrupt paths under trusted observation of frame and context. Historical replay, three negative implementations, native vectors and composed schedules, and final image tests passed locally. Fresh candidate replay and QEMU are pending. See [IRQ18 design, commands and remaining limitations](sched18/README.md). A deliberate ring-3 timeout is expected in the guest test; `irqstats` separates intentional timeouts from the general counter.

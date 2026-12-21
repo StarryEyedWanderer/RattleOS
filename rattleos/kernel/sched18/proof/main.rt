@@ -1,0 +1,68 @@
+// One finite timer-tick grant per worker start. Zero always denies.
+#[inline(never)]
+#[total]
+pub fn worker_grant(id: u32, amount: u32) -> u32
+    ensures sound { (0 < result) → (1 ≤ id) × (id ≤ 2) × (0 < amount) × (amount ≤ 1000) × (result ≡ amount) }
+    ensures complete { ((1 ≤ id) × (id ≤ 2) × (amount ≤ 1000)) → result ≡ amount }
+{
+    if id == 0 { return 0; }
+    if id > 2 { return 0; }
+    if amount > 1000 { return 0; }
+    amount
+}
+
+// Consumed by actual PIT IRQs only; saturates at zero, never wraps.
+#[inline(never)]
+#[total]
+pub fn budget_after(remaining: u32) -> u32
+    ensures monotone { result ≤ remaining }
+    ensures exhausted { (remaining ≡ 0) → result ≡ 0 }
+    ensures charged { (0 < remaining) → (result + 1 ≡ remaining) }
+{
+    if remaining == 0 { return 0; }
+    remaining - 1
+}
+
+// 0 fatal/invalid, 1 breakpoint, 2 timer, 3 UART, 4/5 spurious PIC,
+// 6 exact supervisor WP recovery, 7 exact user return, 8 user fault.
+// "observed" is trusted frame/context validation, "exact" is the trusted
+// distinctive page fault predicate. Full-width vectors, no truncation.
+#[inline(never)]
+#[total]
+pub fn route(cpl: u32, vector: u64, observed: u32, exact: u32) -> u32
+    ensures range { result ≤ 8 }
+    ensures guard { (0 < result) → (observed ≡ 1) × (exact ≤ 1) × ((cpl ≡ 0) ⊎ (cpl ≡ 3)) }
+    ensures sound { (0 < result) → (((result ≡ 1) × (cpl ≡ 0) × (vector ≡ 3)) ⊎ ((result ≡ 2) × (vector ≡ 32)) ⊎ ((result ≡ 3) × (vector ≡ 36)) ⊎ ((result ≡ 4) × (vector ≡ 39)) ⊎ ((result ≡ 5) × (vector ≡ 47)) ⊎ ((result ≡ 6) × (cpl ≡ 0) × (vector ≡ 14) × (exact ≡ 1)) ⊎ ((result ≡ 7) × (cpl ≡ 3) × (vector ≡ 14) × (exact ≡ 1)) ⊎ ((result ≡ 8) × (cpl ≡ 3) × (¬ (vector ≡ 32)) × (¬ (vector ≡ 36)) × (¬ (vector ≡ 39)) × (¬ (vector ≡ 47)) × ((¬ (vector ≡ 14)) ⊎ (exact ≡ 0)))) }
+    ensures timer { ((observed ≡ 1) × (exact ≤ 1) × ((cpl ≡ 0) ⊎ (cpl ≡ 3)) × (vector ≡ 32)) → result ≡ 2 }
+    ensures wp { ((observed ≡ 1) × (cpl ≡ 0) × (vector ≡ 14) × (exact ≡ 1)) → result ≡ 6 }
+    ensures ret { ((observed ≡ 1) × (cpl ≡ 3) × (vector ≡ 14) × (exact ≡ 1)) → result ≡ 7 }
+    ensures user { ((observed ≡ 1) × (exact ≤ 1) × (cpl ≡ 3)) → 0 < result }
+{
+    if observed != 1 { return 0; }
+    if exact > 1 { return 0; }
+    if cpl != 0 {
+        if cpl != 3 { return 0; }
+    }
+    if vector == 32 { return 2; }
+    if vector == 36 { return 3; }
+    if vector == 39 { return 4; }
+    if vector == 47 { return 5; }
+    if cpl == 0 {
+        if vector == 3 { return 1; }
+        if vector == 14 {
+            if exact == 1 { return 6; }
+        }
+        return 0;
+    }
+    if vector == 14 {
+        if exact == 1 { return 7; }
+    }
+    8
+}
+fn main() -> u8 {
+    if worker_grant(1,10)!=10 {return 1;}
+    if budget_after(1)!=0 {return 2;}
+    if route(0,32,1,0)!=2 {return 3;}
+    if route(3,14,1,1)!=7 {return 4;}
+    0
+}

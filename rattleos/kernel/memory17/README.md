@@ -63,8 +63,7 @@ vectors. The historical allocator, scheduler, gate and IRET native tests,
 loader test and RFX test also passed, using historical proof-derived
 fixtures; final kernel link and Multiboot load checks passed.
 
-Fresh Open Rattle replay and actual QEMU tests for this profile are still
-pending. The build requires all previous proofs, exact machine identities,
+Fresh Open Rattle replay and actual QEMU conformance were reported successful by the user on revision `2473893b5e7a7db931ecc723ae51e9d4fc463e2f`: 34 initial ring-3 entries, zero unexpected faults/timeouts at boot, two actual supervisor WP recoveries after interactive memtest, repeated RFX testing and all roles returned to zero. The VM shut down through the success port. This is user-reported evidence, not independent attestation. The build requires all previous proofs, exact machine identities,
 negative cases and native tests plus the three new proofs and rejection
 tests. The candidate Linux verdict is not executed.
 

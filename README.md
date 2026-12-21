@@ -6,7 +6,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 17 — memory and privilege foundation implemented; fresh candidate/QEMU conformance pending |
+| Research prototype | x86-64 / QEMU | Milestone 18 — interrupt and scheduler foundation implemented; fresh candidate/QEMU conformance pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
@@ -16,6 +16,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 - [Milestone 15 loader foundation](rattleos/kernel/loader/README.md)
 - [Milestone 16 freestanding target and ABI](rattleos/kernel/target/README.md)
 - [Milestone 17 memory ownership and privilege](rattleos/kernel/memory17/README.md)
+- [Milestone 18 interrupt and scheduler foundation](rattleos/kernel/sched18/README.md)
 - [Reproduce the historical experiments](rattleos/README.md)
 - [Roadmap and acceptance criteria](rattleos/ROADMAP.md)
 - [Architecture and verification boundaries](rattleos/docs/ARCHITECTURE.md)
@@ -49,6 +50,7 @@ This is the intended system architecture. The development labs validate parts of
 | 14 | Exact 83-byte RFX-P1 machine-image proof; 3,197 QEMU test vectors at each of two placements and ten rejected requests |
 | 15 | User-reported candidate replay and QEMU success; three injected loader failures denied before execution; 30 completed ring-3 entries, zero unexpected faults or timeouts |
 | 16 | User-reported candidate replay and QEMU success; both exact RFX layouts, 57 ring-3 entries, 36 denials, zero unexpected faults or timeouts |
+| 17 | User-reported candidate replay and QEMU success; actual supervisor write-protection fault recovered twice, 3,584 split NX aliases, zero outstanding loader roles, repeated RFX tests and success-port shutdown |
 
 The milestone 14 model establishes a **21-instruction ceiling**, **16 extra stack bytes**, at most four modeled data reads and three writes for the composed fixture. The model covers a limited sequential instruction subset, under explicit assumptions. Test results, source-level proofs and whole-system guarantees are distinct; see [assurance details](rattleos/docs/ASSURANCE.md).
 
@@ -86,13 +88,21 @@ make -C rattleos/kernel target16-run
 
 See the [target contract and evidence](rattleos/kernel/target/README.md). This remains a restricted embedded program profile, not general Rattle userspace compilation.
 
-The milestone 17 profile adds three proved memory policy leaves, distinct code/stack ownership, per-page supervisor NX and sealed-code read-only aliases, and a deliberate hardware write-protection test. Local source proof, three negative proofs, native tests and kernel linking passed with historical inputs. Fresh candidate replay and QEMU are pending.
+The milestone 17 profile adds three proved memory policy leaves, distinct code/stack ownership, per-page supervisor NX and sealed-code read-only aliases, and a deliberate hardware write-protection test. Local source proof, three negative proofs, native tests and kernel linking passed with historical inputs. Fresh candidate replay and QEMU conformance were subsequently reported successful by the user.
 
 ```bash
 make -C rattleos/kernel memory17-run
 ```
 
 See [memory and privilege foundation](rattleos/kernel/memory17/README.md). The complete kernel and hardware remain unverified; the scope is the fixed physical pool and two-frame loader, one vCPU.
+
+The milestone 18 profile adds proved finite worker grants, saturating tick debits and interrupt routing to the actual kernel. Native tests and historical source proof/negative controls passed; fresh candidate replay and actual QEMU budget and recovery tests are pending.
+
+```bash
+make -C rattleos/kernel irq18-run
+```
+
+See [interrupt and scheduling foundation](rattleos/kernel/sched18/README.md). The grants bound serviced timer interrupts, not wall time or a full CPU/concurrency theorem.
 
 ## Repository layout
 
