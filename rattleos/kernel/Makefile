@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -39,3 +39,9 @@ irq18-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --irq18
 irq18-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --irq18 --run
+
+# Milestone 19: early kernel W^X and proved boot record boundaries.
+trust19-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --trust19
+trust19-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --trust19 --run

@@ -118,3 +118,8 @@ concurrency/fairness, actual elapsed time, machine-level hardware
 correspondence, interrupt assembly, unrestricted process semantics or
 multicore execution. The kernel C/assembly, PIC/PIT, CPU, QEMU and toolchain
 remain trusted. No production profile is authorized.
+
+
+## User-reported conformance
+
+The user subsequently reported a successful fresh candidate run: exactly 35 returns and one intentional timeout at boot, no user faults, two PIT debits; additional 3/5-tick worker grants expired, `irqtest` repeated successfully, the bounded leaf returned 80, all loader roles were zero, and `poweroff` reached the success port. The original authoring environment did not independently run QEMU.

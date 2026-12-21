@@ -1,0 +1,90 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.bootcore.crate.needs as needs
+
+pub kernel_flags {𝓁} : needs.kernel_flags-needs {𝓁}
+kernel_flags = record {
+  returns-then-text_end-le256-clause-sound = λ known. grind_qf;
+  returns-then-text_end-le256-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-text_end-le256-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-text_end-le256-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-text_end-ro_end-clause-sound = λ known. grind_qf;
+  returns-then-text_end-ro_end-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-text_end-ro_end-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-text_end-ro_end-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-ro_end-data_end-clause-sound = λ known. grind_qf;
+  returns-then-ro_end-data_end-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-ro_end-data_end-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-ro_end-data_end-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-data_end-gt512-clause-sound = λ known. grind_qf;
+  returns-then-data_end-gt512-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-data_end-gt512-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-data_end-gt512-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-page-lt256-clause-sound = λ known. grind_qf;
+  returns-then-page-lt256-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-page-lt256-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-page-lt256-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-page-data_end-clause-sound = λ known. grind_qf;
+  returns-then-page-data_end-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-page-data_end-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-page-data_end-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-page-text_end-clause-sound = λ known. grind_qf;
+  returns-then-page-text_end-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-page-text_end-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-page-text_end-clause-data = λ known. λ allowed. grind_qf;
+  returns-then-page-ro_end-clause-sound = λ known. grind_qf;
+  returns-then-page-ro_end-clause-text = λ known. λ allowed. grind_qf;
+  returns-then-page-ro_end-clause-ro = λ known. λ allowed. grind_qf;
+  returns-then-page-ro_end-clause-data = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. grind_qf;
+  returns-clause-text = λ known. λ allowed. grind_qf;
+  returns-clause-ro = λ known. λ allowed. grind_qf;
+  returns-clause-data = λ known. λ allowed. grind_qf;
+}
+
+pub boot_span {𝓁} : needs.boot_span-needs {𝓁}
+boot_span = record {
+  overflow_sub-addr = λ known. grind_qf;
+  returns-then-addr-lt4096-clause-binary = λ known. grind_qf;
+  returns-then-addr-lt4096-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-addr-lt4096-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-addr-ge2097152-clause-binary = λ known. grind_qf;
+  returns-then-addr-ge2097152-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-addr-ge2097152-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-len-eq0-clause-binary = λ known. grind_qf;
+  returns-then-len-eq0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-len-eq0-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-len-gt65536-clause-binary = λ known. grind_qf;
+  returns-then-len-gt65536-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-len-gt65536-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-len-addr-clause-binary = λ known. grind_qf;
+  returns-then-len-addr-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-len-addr-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-binary = λ known. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}
+
+pub record_next {𝓁} : needs.record_next-needs {𝓁}
+record_next = record {
+  overflow_add-next = λ known. grind_qf;
+  overflow_add-next-2 = λ known. grind_qf;
+  returns-then-len-gt65536-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-len-gt65536-clause-progress = λ known. λ allowed. grind_qf;
+  returns-then-len-gt65536-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-pos-gt65536-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-pos-gt65536-clause-progress = λ known. λ allowed. grind_qf;
+  returns-then-pos-gt65536-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-size-lt20-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-size-lt20-clause-progress = λ known. λ allowed. grind_qf;
+  returns-then-size-lt20-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-size-gt65536-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-size-gt65536-clause-progress = λ known. λ allowed. grind_qf;
+  returns-then-size-gt65536-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-next-len-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-next-len-clause-progress = λ known. λ allowed. grind_qf;
+  returns-then-next-len-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-progress = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}

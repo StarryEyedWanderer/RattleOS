@@ -1,0 +1,61 @@
+// Page IDs: 256 = 1 MiB image start, 512 = exclusive 2 MiB pool start.
+// Boundaries are page-aligned linker observations. Zero means unmapped.
+// Supervisor leaves only; P=1, W=2, NX=2^63.
+#[inline(never)]
+#[total]
+pub fn kernel_flags(page: u32, text_end: u32, ro_end: u32, data_end: u32) -> u64
+    ensures sound { ((result ≡ 0) ⊎ ((256 < text_end) × (text_end ≤ ro_end) × (ro_end ≤ data_end) × (data_end ≤ 512) × (256 ≤ page) × (page < data_end) × (((page < text_end) × (result ≡ 1)) ⊎ ((text_end ≤ page) × (page < ro_end) × (result ≡ 9223372036854775809)) ⊎ ((ro_end ≤ page) × (result ≡ 9223372036854775811))))) }
+    ensures text { ((256 < text_end) × (text_end ≤ ro_end) × (ro_end ≤ data_end) × (data_end ≤ 512) × (256 ≤ page) × (page < text_end)) → result ≡ 1 }
+    ensures ro { ((256 < text_end) × (text_end ≤ ro_end) × (ro_end ≤ data_end) × (data_end ≤ 512) × (text_end ≤ page) × (page < ro_end)) → result ≡ 9223372036854775809 }
+    ensures data { ((256 < text_end) × (text_end ≤ ro_end) × (ro_end ≤ data_end) × (data_end ≤ 512) × (ro_end ≤ page) × (page < data_end)) → result ≡ 9223372036854775811 }
+{
+    if text_end <= 256 { return 0; }
+    if text_end > ro_end { return 0; }
+    if ro_end > data_end { return 0; }
+    if data_end > 512 { return 0; }
+    if page < 256 { return 0; }
+    if page >= data_end { return 0; }
+    if page < text_end { return 1; }
+    if page < ro_end { return 9223372036854775809; }
+    9223372036854775811
+}
+
+// Bound bootloader pointers before reading: only within [4KiB,2MiB).
+#[inline(never)]
+#[total]
+pub fn boot_span(addr: u32, len: u32) -> u32
+    ensures binary {result ≤ 1}
+    ensures sound {(result ≡ 1) → (4096 ≤ addr) × (0 < len) × (len ≤ 65536) × (addr + len ≤ 2097152)}
+    ensures complete {((4096 ≤ addr) × (0 < len) × (len ≤ 65536) × (addr + len ≤ 2097152)) → result ≡ 1}
+{
+    if addr < 4096 { return 0; }
+    if addr >= 2097152 { return 0; }
+    if len == 0 { return 0; }
+    if len > 65536 { return 0; }
+    if len > 2097152 - addr { return 0; }
+    1
+}
+
+// Each Multiboot variable-sized record includes a four-byte size field.
+#[inline(never)]
+#[total]
+pub fn record_next(pos: u32, len: u32, size: u32) -> u32
+    ensures sound {(0 < result) → (len ≤ 65536) × (20 ≤ size) × (result ≡ pos + 4 + size) × (result ≤ len)}
+    ensures progress {(0 < result) → pos < result}
+    ensures complete {((len ≤ 65536) × (20 ≤ size) × (pos + 4 + size ≤ len)) → result ≡ pos + 4 + size}
+{
+    if len > 65536 { return 0; }
+    if pos > 65536 { return 0; }
+    if size < 20 { return 0; }
+    if size > 65536 { return 0; }
+    let next = pos + 4 + size;
+    if next > len { return 0; }
+    next
+}
+fn main() -> u8 {
+    if kernel_flags(256,260,300,400)!=1 {return 1;}
+    if kernel_flags(399,260,300,400)!=9223372036854775811 {return 2;}
+    if boot_span(4096,52)!=1 {return 3;}
+    if record_next(0,24,20)!=24 {return 4;}
+    0
+}

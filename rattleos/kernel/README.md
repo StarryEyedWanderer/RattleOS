@@ -20,6 +20,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `target/` | Milestone 16 RFX-2 ABI proof, two exact direct-object layouts, unified phase-gated execution and conformance |
 | `memory17/` | Milestone 17 ownership and PTE flag proof, physical frame-pair check, supervisor alias protection and conformance |
 | `sched18/` | Milestone 18 finite grants, exact tick debit, interrupt routing, frame validation and hardware timer test harness |
+| `trust19/` | Milestone 19 kernel mappings, boot parser bounds, protection probes, exact proof leaves and link audit |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -239,4 +240,15 @@ make -C rattleos/kernel irq18-run
 make -C rattleos/kernel irq18-build
 ```
 
-The previous profiles are preserved. Worker starts now have finite proved grants, charged by the actual PIT IRQ through the same total debit rule used for the fixed userspace budget. A full-width proved classifier governs the kernel/user interrupt paths under trusted observation of frame and context. Historical replay, three negative implementations, native vectors and composed schedules, and final image tests passed locally. Fresh candidate replay and QEMU are pending. See [IRQ18 design, commands and remaining limitations](sched18/README.md). A deliberate ring-3 timeout is expected in the guest test; `irqstats` separates intentional timeouts from the general counter.
+The previous profiles are preserved. Worker starts now have finite proved grants, charged by the actual PIT IRQ through the same total debit rule used for the fixed userspace budget. A full-width proved classifier governs the kernel/user interrupt paths under trusted observation of frame and context. Historical replay, three negative implementations, native vectors and composed schedules, and final image tests passed locally. Fresh candidate replay and QEMU conformance were subsequently reported successful by the user, including the repeated actual PIT budget/timeout test and normal shutdown. See [IRQ18 design, commands and remaining limitations](sched18/README.md). A deliberate ring-3 timeout is expected in the guest test; `irqstats` separates intentional timeouts from the general counter.
+
+
+## Milestone 19 kernel trust foundation
+
+```sh
+make -C rattleos/kernel trust19-run
+# Build only:
+make -C rattleos/kernel trust19-build
+```
+
+The kernel image itself is split into RX text, RO+NX constants and RW+NX data before allocator/scheduler testing; unused bootstrap aliases are removed. Three total Rattle policy decisions govern the permission flags, boot pointer bounds and variable record traversal. The build replays earlier proofs, pins the three exact new leaves, tests the parser and 15,416,497 native inputs, audits final ELF regions and emits a partial trust ledger. In the guest, `truststats` checks mappings and counters, and `trusttest` repeats two deliberate supervisor write-protection faults and one data-execution NX fault. Historical proof/native and link evidence passed locally; the pinned candidate's fresh replay and actual guest tests remain pending. See [Trust19 design](trust19/README.md). Neither the privileged adapter nor the entire boot chain is verified; strict mode still denies all packages.

@@ -84,7 +84,7 @@ def elf_object(raw,name,expected):
     require(found==1,"Missing or duplicate final RFX image")
 
 
-def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_name="boot16.S"):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_name="boot16.S",linker_source=None):
     # This stage alone is not proof replay; main calls it only after the
     # source, relocation model, negative controls, and bit-identities pass.
     for n,sha in (("loader.bin",loader.EXPECTED_SHA),("abi.bin",ABI_SHA),
@@ -97,7 +97,7 @@ def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_na
     base.run("as","--64",loader.LOADER/"leaf.S","-o","loader-leaf.o",cwd=out)
     base.run("as","--64",TARGET/"payloads.S","-o","rfx-payloads.o",cwd=out)
     base.link_checked_payloads(out,kernel_source=compose_fn(out),extra_objects=("loader-leaf.o","rfx-payloads.o",*extra_objects),
-                               boot_source=out/boot_name,boot_includes=(TARGET,))
+                               boot_source=out/boot_name,boot_includes=(TARGET,),linker_source=linker_source)
     raw=(out/"kernel64.elf").read_bytes()
     elf_leaf(raw,"rattle_loader_advance",loader.EXPECTED)
     elf_leaf(raw,"rattle_rfx_qualify",ABI_BYTES)

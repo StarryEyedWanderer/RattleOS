@@ -68,11 +68,11 @@ def compose(out):
     p=out/"kernel17.c";p.write_text(source);return p
 
 
-def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_name="boot17.S"):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_name="boot17.S",linker_source=None):
     for n,(code,sha) in LEAVES.items():
         base.check_hash(out/(n+".bin"),sha)
     base.run("as","--64",MEM/"leaves.S","-o","memory17-leaves.o",cwd=out)
-    target.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,extra_objects=("memory17-leaves.o",*extra_objects),boot_name=boot_name)
+    target.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,extra_objects=("memory17-leaves.o",*extra_objects),boot_name=boot_name,linker_source=linker_source)
     raw=(out/"kernel64.elf").read_bytes()
     for n,(code,sha) in LEAVES.items():
         elf_leaf(raw,"rattle_mem_"+n,code)

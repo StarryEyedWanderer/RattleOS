@@ -91,10 +91,10 @@ def compose(out):
     p=out/"kernel18.c";p.write_text(src);return p
 
 
-def link_and_test_build(out,elf_leaf):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),linker_source=None):
     for n,(code,sha) in LEAVES.items():base.check_hash(out/(n+".bin"),sha)
     base.run("as","--64",IRQ/"leaves.S","-o","irq18-leaves.o",cwd=out)
-    memory.link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=("irq18-leaves.o",))
+    memory.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,extra_objects=("irq18-leaves.o",*extra_objects),linker_source=linker_source)
     raw=(out/"kernel64.elf").read_bytes()
     for n,(code,sha) in LEAVES.items():elf_leaf(raw,"rattle_irq_"+n,code)
     print("[PASS] All three exact IRQ/budget policy leaves in final kernel",flush=True)
@@ -103,7 +103,7 @@ def link_and_test_build(out,elf_leaf):
              "irq18-leaves.o","irq18-pick.o","-o","irq18-test",cwd=out)
 
 
-def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+def prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     memory.prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     src=IRQ/"proof"
     prove(base.sandbox_command(bwrap,tools,repo,src,out),out,"irqcore","irq18")
@@ -119,4 +119,8 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
         require(hashlib.sha256(actual).hexdigest()==sha,"IRQ18 code changed")
         (out/(n+".bin")).write_bytes(actual)
     print("[PASS] Fresh total IRQ classifier, finite grant and no-underflow debit proofs",flush=True)
+
+
+def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+    prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     link_and_test_build(out,elf_leaf)
