@@ -137,8 +137,7 @@ Native checks passed 248,832 grant vectors and 204,394 exact-image calls at
 two distinct aligned native addresses, plus the previous four kernel native
 suites and loader test (historical proof-derived inputs). The kernel linked
 and final symbols, payloads and Multiboot load segments were checked.
-Fresh candidate replay and actual guest conformance are pending on the
-user's host. All this remains development evidence, not complete verification.
+The user subsequently reported successful fresh candidate replay and QEMU conformance: 57 ring-3 entries, 36 denials, zero unexpected faults and timeouts, and success-port shutdown. See the assurance registry; this is not independently attested. All this remains development evidence, not complete verification.
 
 Build artifacts, reports and the manifest are saved under ignored
 `build/target16-kernel-*/out/`. No generated executable or proof output

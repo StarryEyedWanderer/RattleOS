@@ -6,7 +6,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 16 — restricted freestanding target integration implemented; candidate/QEMU conformance pending |
+| Research prototype | x86-64 / QEMU | Milestone 17 — memory and privilege foundation implemented; fresh candidate/QEMU conformance pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
@@ -15,6 +15,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 - [Build the standalone kernel](rattleos/kernel/README.md)
 - [Milestone 15 loader foundation](rattleos/kernel/loader/README.md)
 - [Milestone 16 freestanding target and ABI](rattleos/kernel/target/README.md)
+- [Milestone 17 memory ownership and privilege](rattleos/kernel/memory17/README.md)
 - [Reproduce the historical experiments](rattleos/README.md)
 - [Roadmap and acceptance criteria](rattleos/ROADMAP.md)
 - [Architecture and verification boundaries](rattleos/docs/ARCHITECTURE.md)
@@ -47,6 +48,7 @@ This is the intended system architecture. The development labs validate parts of
 | 13 | RFX-1 direct-object freestanding image, including inter-function calls |
 | 14 | Exact 83-byte RFX-P1 machine-image proof; 3,197 QEMU test vectors at each of two placements and ten rejected requests |
 | 15 | User-reported candidate replay and QEMU success; three injected loader failures denied before execution; 30 completed ring-3 entries, zero unexpected faults or timeouts |
+| 16 | User-reported candidate replay and QEMU success; both exact RFX layouts, 57 ring-3 entries, 36 denials, zero unexpected faults or timeouts |
 
 The milestone 14 model establishes a **21-instruction ceiling**, **16 extra stack bytes**, at most four modeled data reads and three writes for the composed fixture. The model covers a limited sequential instruction subset, under explicit assumptions. Test results, source-level proofs and whole-system guarantees are distinct; see [assurance details](rattleos/docs/ASSURANCE.md).
 
@@ -76,13 +78,21 @@ make -C rattleos/kernel loader15-run
 
 Candidate proof replay defaults to all CPUs available to the host process; set `RATTLE_THREADS=12` before the command to reduce memory pressure. The guest remains one vCPU. This adds a total Rattle phase-transition theorem and an audited exact machine leaf to the actual loader path; the full privileged adapter and boot chain are not formally verified. See the [loader contract and evidence](rattleos/kernel/loader/README.md).
 
-The new RFX-2 target integrates the three-function direct-object program into the actual loader, with two distinct exact linked images and explicit ABI grants. Historical source/alternate machine proofs, negative controls, native calls and final-image checks passed locally; fresh candidate replay and QEMU conformance remain pending.
+The new RFX-2 target integrates the three-function direct-object program into the actual loader, with two distinct exact linked images and explicit ABI grants. Historical source/alternate machine proofs, negative controls, native calls and final-image checks passed locally; the user subsequently reported successful candidate replay and QEMU conformance.
 
 ```bash
 make -C rattleos/kernel target16-run
 ```
 
 See the [target contract and evidence](rattleos/kernel/target/README.md). This remains a restricted embedded program profile, not general Rattle userspace compilation.
+
+The milestone 17 profile adds three proved memory policy leaves, distinct code/stack ownership, per-page supervisor NX and sealed-code read-only aliases, and a deliberate hardware write-protection test. Local source proof, three negative proofs, native tests and kernel linking passed with historical inputs. Fresh candidate replay and QEMU are pending.
+
+```bash
+make -C rattleos/kernel memory17-run
+```
+
+See [memory and privilege foundation](rattleos/kernel/memory17/README.md). The complete kernel and hardware remain unverified; the scope is the fixed physical pool and two-frame loader, one vCPU.
 
 ## Repository layout
 

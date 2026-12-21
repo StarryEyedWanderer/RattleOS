@@ -1,0 +1,109 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.memcore.crate.needs as needs
+
+pub owner_step {𝓁} : needs.owner_step-needs {𝓁}
+owner_step = record {
+  returns-then-quiet-ne1-clause-range = λ known. grind_qf;
+  returns-then-quiet-ne1-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-quiet-ne1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-quiet-ne1-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-unmapped-ne1-clause-range = λ known. grind_qf;
+  returns-then-unmapped-ne1-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-unmapped-ne1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-unmapped-ne1-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-eq1-clause-range = λ known. grind_qf;
+  returns-then-event-eq1-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-event-eq1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-eq1-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-eq2-clause-range = λ known. grind_qf;
+  returns-then-event-eq2-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-event-eq2-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-eq2-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-eq3-clause-range = λ known. grind_qf;
+  returns-then-event-eq3-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-event-eq3-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-eq3-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-eq4-clause-range = λ known. grind_qf;
+  returns-then-event-eq4-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-event-eq4-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-eq4-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-eq5-clause-range = λ known. grind_qf;
+  returns-then-event-eq5-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-event-eq5-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-eq5-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-eq6-clause-range = λ known. grind_qf;
+  returns-then-event-eq6-clause-guards = λ known. λ allowed. grind_qf;
+  returns-then-event-eq6-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-eq6-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-guards = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}
+
+pub flags {𝓁} : needs.flags-needs {𝓁}
+flags = record {
+  returns-then-role_view-eq0-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq0-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq0-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq0-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq0-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq4-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq4-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq4-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq4-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq4-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq12-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq12-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq12-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq12-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq12-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq8-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq8-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq8-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq8-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq8-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq5-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq5-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq5-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq5-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq5-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq14-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq14-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq14-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq14-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq14-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq9-clause-sound = λ known. grind_qf;
+  returns-then-role_view-eq9-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq9-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq9-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-then-role_view-eq9-clause-user_rx = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. grind_qf;
+  returns-clause-direct_rw = λ known. λ allowed. grind_qf;
+  returns-clause-direct_ro = λ known. λ allowed. grind_qf;
+  returns-clause-user_rw = λ known. λ allowed. grind_qf;
+  returns-clause-user_rx = λ known. λ allowed. grind_qf;
+}
+
+pub pair_ok {𝓁} : needs.pair_ok-needs {𝓁}
+pair_ok = record {
+  returns-then-code-lt512-clause-binary = λ known. grind_qf;
+  returns-then-code-lt512-clause-distinct = λ known. λ allowed. grind_qf;
+  returns-then-code-lt512-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-code-ge4096-clause-binary = λ known. grind_qf;
+  returns-then-code-ge4096-clause-distinct = λ known. λ allowed. grind_qf;
+  returns-then-code-ge4096-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-stack-lt512-clause-binary = λ known. grind_qf;
+  returns-then-stack-lt512-clause-distinct = λ known. λ allowed. grind_qf;
+  returns-then-stack-lt512-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-stack-ge4096-clause-binary = λ known. grind_qf;
+  returns-then-stack-ge4096-clause-distinct = λ known. λ allowed. grind_qf;
+  returns-then-stack-ge4096-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-code-stack-clause-binary = λ known. grind_qf;
+  returns-then-code-stack-clause-distinct = λ known. λ allowed. grind_qf;
+  returns-then-code-stack-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-binary = λ known. grind_qf;
+  returns-clause-distinct = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}

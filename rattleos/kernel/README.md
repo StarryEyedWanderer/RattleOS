@@ -18,6 +18,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `admission/` | Package identity, admission proof, W^X loader, fixed RCS-1 reference and conformance |
 | `loader/` | Milestone 15 phase proof, exact leaf, replacement loader adapter and conformance (separate development target) |
 | `target/` | Milestone 16 RFX-2 ABI proof, two exact direct-object layouts, unified phase-gated execution and conformance |
+| `memory17/` | Milestone 17 ownership and PTE flag proof, physical frame-pair check, supervisor alias protection and conformance |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -120,7 +121,7 @@ make -C rattleos/kernel candidate-build
 Host proof replay (including migration, package, loader and AnTT checks)
 uses all CPUs in the build process's affinity mask by default. Override with
 `RATTLE_THREADS=12 make -C rattleos/kernel candidate-run` or use the same
-setting with `loader15-run`, `target16-run` and `*-build`. More workers can require more RAM;
+setting with `loader15-run`, `target16-run`, `memory17-run` and `*-build`. More workers can require more RAM;
 exact theorem, verdict, machine-leaf and negative checks remain mandatory.
 The resolved worker count is logged and recorded in evidence.json.
 The historical reproduction targets remain pinned to their original settings;
@@ -217,4 +218,14 @@ access budgets, and zero heap; the existing admission leaf checks mode,
 identity and frames. Host tests exercised the alternate machine proof,
 negative proof controls, 248,832 ABI vectors, 204,394 direct-object calls
 and the final kernel link using historical artifacts. Fresh candidate replay
-and QEMU conformance remain pending. See the [RFX-2 target contract](target/README.md).
+and QEMU conformance were subsequently reported successful by the user: 57 ring-3 entries, 36 denials, zero unexpected faults/timeouts and success-port shutdown. See the [RFX-2 target contract](target/README.md) and assurance registry.
+
+## Milestone 17 memory and privilege foundation
+
+```sh
+make -C rattleos/kernel memory17-run
+# Build only:
+make -C rattleos/kernel memory17-build
+```
+
+This profiles the fixed 3,584-frame pool with 4 KiB supervisor NX aliases, a proved ownership state transition, exact PTE flags and distinct bounded frame IDs. Sealed executable frames are supervisor RO+NX while user RX; the inactive user hierarchy is destroyed before unseal, scrub and release. The boot checks include a real deliberate supervisor write-protection page fault. Host historical proof/negative cases, native tests and kernel link passed; fresh candidate replay and QEMU are pending. No general page-table or hardware theorem is claimed. See the [memory profile and test instructions](memory17/README.md).

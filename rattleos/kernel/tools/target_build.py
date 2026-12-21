@@ -84,7 +84,7 @@ def elf_object(raw,name,expected):
     require(found==1,"Missing or duplicate final RFX image")
 
 
-def link_and_test_build(out,elf_leaf):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=(),boot_name="boot16.S"):
     # This stage alone is not proof replay; main calls it only after the
     # source, relocation model, negative controls, and bit-identities pass.
     for n,sha in (("loader.bin",loader.EXPECTED_SHA),("abi.bin",ABI_SHA),
@@ -96,8 +96,8 @@ def link_and_test_build(out,elf_leaf):
         require(spelling in (TARGET/"identity.inc").read_text(),"Kernel RFX digest differs")
     base.run("as","--64",loader.LOADER/"leaf.S","-o","loader-leaf.o",cwd=out)
     base.run("as","--64",TARGET/"payloads.S","-o","rfx-payloads.o",cwd=out)
-    base.link_checked_payloads(out,kernel_source=compose(out),extra_objects=("loader-leaf.o","rfx-payloads.o"),
-                               boot_source=out/"boot16.S",boot_includes=(TARGET,))
+    base.link_checked_payloads(out,kernel_source=compose_fn(out),extra_objects=("loader-leaf.o","rfx-payloads.o",*extra_objects),
+                               boot_source=out/boot_name,boot_includes=(TARGET,))
     raw=(out/"kernel64.elf").read_bytes()
     elf_leaf(raw,"rattle_loader_advance",loader.EXPECTED)
     elf_leaf(raw,"rattle_rfx_qualify",ABI_BYTES)
@@ -190,7 +190,7 @@ def replay_model(repo,tools,bwrap,work,out,migration):
     print("[PASS] Alternate model rejected impossible 15-byte stack bound",flush=True)
 
 
-def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+def prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     loader.prepare_leaf(repo,tools,bwrap,work,out,prove,negative_proof,elf_leaf)
     replay_model(repo,tools,bwrap,work,out,migration)
     src=TARGET/"proof"
@@ -201,4 +201,8 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     offset=elf_leaf(raw,"rfxcore::qualify",ABI_BYTES)
     (out/"abi.bin").write_bytes(raw[offset:offset+len(ABI_BYTES)])
     print("[PASS] Fresh ABI grant theorem and exact audited 46-byte leaf",flush=True)
+
+
+def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+    prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     link_and_test_build(out,elf_leaf)

@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -27,3 +27,9 @@ target16-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --target16
 target16-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --target16 --run
+
+# Milestone 17: owned physical frames and supervisor alias permissions.
+memory17-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --memory17
+memory17-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --memory17 --run
