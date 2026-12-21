@@ -7,6 +7,7 @@ run:
 check:
 	python3 -E -B ../tests/check_repository.py
 	python3 -E -B tools/check_layout.py
+	python3 -E -B tools/test_proof_threads.py
 
 # Candidate-only profile. It never overwrites the historical build or pins.
 CANDIDATE_REPO ?= $(HOME)/src/open-rattle-candidate

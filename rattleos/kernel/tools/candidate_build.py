@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 import build as base
+from proof_threads import proof_threads
 
 K = base.K
 REVISION = "4e520eef2f93859aea061e858b5d61e2b1b38e5c"
@@ -176,11 +177,13 @@ def run_migration(repo, work):
     for name, want in TOOL_HASHES.items():
         base.check_hash(evidence/"tools"/name, want)
     require((evidence/"evidence.sha256").is_file(), "Incomplete migration evidence")
+    require((evidence/"proof-threads.txt").read_text().strip() == str(proof_threads()),
+            "Migration proof worker setting differs")
     return evidence
 
 
 def proof_options(out, crate):
-    return ["--threads", "2", "--crate-name", crate, "--logic-hashes", "/out/logic.hashes",
+    return ["--threads", str(proof_threads()), "--crate-name", crate, "--logic-hashes", "/out/logic.hashes",
             *[v for line in (out/"logic.args").read_text().splitlines() for v in ("--logic", line)]]
 
 
@@ -215,7 +218,7 @@ def negative_proof(repo, tools, bwrap, work, out, src, crate, name, before, afte
 
 
 def schema_check(box):
-    result = subprocess.run([*box, "/tool/antt", "check", "--no-cache", "/probe/schema/src"],
+    result = subprocess.run([*box, "/tool/antt", "check", "--no-cache", "-j", str(proof_threads()), "/probe/schema/src"],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
     print(result.stdout.decode(errors="replace"), end="", flush=True)
     require(result.returncode == 0 and b"23 declaration(s) admitted, 0 rejected, 0 with holes" in result.stdout,
@@ -375,6 +378,11 @@ def main():
     parser.add_argument("--run", action="store_true", help="Boot offline QEMU after all candidate checks")
     parser.add_argument("--loader15", action="store_true", help="Enable the milestone 15 loader foundation profile")
     a = parser.parse_args()
+    threads = proof_threads()
+    # Resolve auto once before creating sandboxes. Every fresh replay, including
+    # migration and independent package replay, uses the same worker setting.
+    os.environ["RATTLE_THREADS"] = str(threads)
+    print(f"Host proof workers: {threads} (QEMU guest remains one vCPU)", flush=True)
     repo = a.repo.resolve()
     bwrap = "bwrap"
     for cmd in ("git", "bash", "gcc", "as", "ld", "objcopy", "nice", "bwrap", "timeout", "sha256sum",
@@ -439,6 +447,7 @@ def main():
     result = {"profile": PROFILE, "trusted_admission": False, "revision": REVISION,
               "migration": "passed", "schema_and_kernel_replay": "passed", "package_negative_tests": 26,
               "kernel_negative_proofs": 3, "native_tests": "passed", "qemu": "not-run",
+              "host_proof_threads": threads,
               "toolchain_sha256": TOOL_HASHES,
               "logic_sha256": {n:base.digest(out/n) for n in ("logic.args","logic.hashes")},
               "artifacts_sha256": {p.name:base.digest(p) for p in sorted(out.iterdir()) if p.is_file()}}

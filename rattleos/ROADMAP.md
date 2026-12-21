@@ -19,7 +19,7 @@ The objective is an OS where admitted code is tied to precise, machine-checked s
 | 13 | Demonstrated | RFX-1 restricted direct-object linking and freestanding conformance |
 | 14 | Demonstrated in QEMU | RFX-P1 finite machine semantics for exact image; 3,197 test vectors at each of two placements, ten denied requests; wrapper and full hardware correspondence not proved |
 | 14.5 | Development conformance demonstrated; trust review pending | Independent community compiler bootstrap, exact RFX image and machine-proof replay, separate candidate kernel/package proof replay, negative/native suites and offline QEMU boot/shutdown reported successful; historical pins unchanged |
-| 15 | Foundation implemented; fresh candidate/QEMU conformance pending | Total Rattle phase-transition theorem, negative proof, exact 34-byte leaf, native transition checks, fail-closed ring-3 loader adapter and inactive-table fault tests; complete boot and privileged hardware refinement remain open |
+| 15 | Development conformance demonstrated in QEMU (user-reported) | Total Rattle phase-transition theorem, negative proof, exact 34-byte leaf, native transition checks, fail-closed ring-3 loader adapter and inactive-table fault tests; complete boot and privileged hardware refinement remain open |
 
 Demonstrated means the user reported the corresponding conformance runs; it does **not** mean that all code in a milestone has a theorem.
 
@@ -32,7 +32,7 @@ Demonstrated means the user reported the corresponding conformance runs; it does
 
 ## Next milestones (proposed; refine acceptance criteria before implementation)
 
-15. **Verified boot and loader foundation:** [loader foundation](kernel/loader/README.md) implemented with a proved phase-transition rule and explicit trusted observations; validate fresh candidate replay and guest denial/rollback tests. Still open: qualified boot root, full privileged adapter/control-flow refinement, machine-level hardware correspondence and global executable immutability.
+15. **Verified boot and loader foundation:** [loader foundation](kernel/loader/README.md) implemented with a proved phase-transition rule and explicit trusted observations; fresh candidate replay and guest denial/rollback tests reported successful. Still open: qualified boot root, full privileged adapter/control-flow refinement, machine-level hardware correspondence and global executable immutability.
 16. **Freestanding target integration:** establish a target/ABI contract, model relocations and stack/heap grants, prove object-to-loaded-byte semantics beyond one fixture; turn unsupported features into explicit rejection.
 17. **Memory and privilege:** prove page ownership, mappings, permissions, non-aliasing, reclamation and transitions between kernel/user privilege.
 18. **Interrupts and scheduling:** model exception and timer entry/exit, concurrency, task-state transitions, budget enforcement and recovery; prove invariants.

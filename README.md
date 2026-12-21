@@ -6,7 +6,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 15 — loader foundation implemented; candidate proof replay and QEMU validation pending |
+| Research prototype | x86-64 / QEMU | Milestone 15 — loader foundation demonstrated in QEMU; trust reduction pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
@@ -45,6 +45,7 @@ This is the intended system architecture. The development labs validate parts of
 | 10B–12 | RCS-1 resource/behavior contract schema, RPK-1 proof-carrying package and restricted ring-3 admission gate |
 | 13 | RFX-1 direct-object freestanding image, including inter-function calls |
 | 14 | Exact 83-byte RFX-P1 machine-image proof; 3,197 QEMU test vectors at each of two placements and ten rejected requests |
+| 15 | User-reported candidate replay and QEMU success; three injected loader failures denied before execution; 30 completed ring-3 entries, zero unexpected faults or timeouts |
 
 The milestone 14 model establishes a **21-instruction ceiling**, **16 extra stack bytes**, at most four modeled data reads and three writes for the composed fixture. The model covers a limited sequential instruction subset, under explicit assumptions. Test results, source-level proofs and whole-system guarantees are distinct; see [assurance details](rattleos/docs/ASSURANCE.md).
 
@@ -72,7 +73,7 @@ For the new development loader foundation, using the same pinned candidate check
 make -C rattleos/kernel loader15-run
 ```
 
-This adds a total Rattle phase-transition theorem and an audited exact machine leaf to the actual loader path; the full privileged adapter and boot chain are not formally verified. See the [loader contract and evidence](rattleos/kernel/loader/README.md).
+Candidate proof replay defaults to all CPUs available to the host process; set `RATTLE_THREADS=12` before the command to reduce memory pressure. The guest remains one vCPU. This adds a total Rattle phase-transition theorem and an audited exact machine leaf to the actual loader path; the full privileged adapter and boot chain are not formally verified. See the [loader contract and evidence](rattleos/kernel/loader/README.md).
 
 ## Repository layout
 

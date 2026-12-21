@@ -1,7 +1,7 @@
 # Milestone 15 — loader foundation (0.0.9)
 
 Development-only, one-vCPU x86-64 QEMU. The historical kernel and candidate
-profile are unchanged. The separate loader profile must replay the pinned
+runtime are unchanged. The separate loader profile must replay the pinned
 Open Rattle candidate and pass the existing package, machine-image and
 native suites before booting.
 
@@ -10,6 +10,12 @@ make -C rattleos/kernel loader15-run
 # Build and replay without starting QEMU:
 make -C rattleos/kernel loader15-build
 ```
+
+The candidate build now defaults to all host CPUs available under the process
+CPU affinity. Set `RATTLE_THREADS=12` (or another positive integer) to reduce
+memory pressure, or `RATTLE_THREADS=auto` to select the default. This controls
+Rattle and AnTT worker counts, not QEMU vCPUs. The exact-byte and proof checks
+are unchanged; a mismatch at a higher worker count still fails the build.
 
 The new composition root selects the loader runtime instead of the old
 ring-3 runner. It accepts only the previously supported exact reference
@@ -57,8 +63,14 @@ admission denial cases and 14 successful ring-3 calls must also pass.
 - A local native run passed 263,475 input vectors, the ordered six-phase
   sequence, and the prior four native kernel suites using historical
   proof-derived payloads. The final image linked and passed identity/load
-  checks. Fresh candidate replay and QEMU conformance remain to be run on
-  the user's host.
+  checks. The user subsequently reported fresh candidate replay and QEMU
+  conformance under revision `e5ea619f834a9bfdae129ca576d039d7cd48b853`.
+  Three injected loader failures were denied and rolled back, all 14 boot
+  calls followed the six phases, an interactive `gatetest` passed, and
+  `run charge 100 20 30` returned status 0 and after=50. Final stats: 30
+  ring-3 entries, 13 denials, 0 unexpected faults, 0 timeouts; success-port
+  shutdown. This is user-reported evidence, not independent attestation.
+  Replay with the new automatic worker-count setting remains to be exercised.
 - The theorem governs phase transitions given an evidence bit. It does
   **not** prove that the C adapter's observations faithfully model hardware,
   that the entire machine-code implementation is formally refined to the

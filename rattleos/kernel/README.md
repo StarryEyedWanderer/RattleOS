@@ -116,6 +116,15 @@ make -C rattleos/kernel candidate-run
 make -C rattleos/kernel candidate-build
 ```
 
+Host proof replay (including migration, package, loader and AnTT checks)
+uses all CPUs in the build process's affinity mask by default. Override with
+`RATTLE_THREADS=12 make -C rattleos/kernel candidate-run` or use the same
+setting with `loader15-run` and `*-build`. More workers can require more RAM;
+exact theorem, verdict, machine-leaf and negative checks remain mandatory.
+The resolved worker count is logged and recorded in evidence.json.
+The historical reproduction targets remain pinned to their original settings;
+the guest stays single-vCPU.
+
 The default candidate checkout is `$HOME/src/open-rattle-candidate`;
 override with `CANDIDATE_REPO=/absolute/path`. The builder requires the
 pinned candidate revision `4e520eef2f93859aea061e858b5d61e2b1b38e5c`,
@@ -184,5 +193,9 @@ candidate targets and strict deny-all policy remain unchanged.
 
 The historical source proof and false-implementation rejection passed;
 local kernel link and native suites passed with historical artifacts.
-Fresh candidate replay and QEMU boot are pending on the user's host.
+The user reported successful fresh candidate replay, QEMU boot, all loader
+rollback tests, 30 ring-3 entries without unexpected faults/timeouts and
+normal success-port shutdown on revision `e5ea619f834a9bfdae129ca576d039d7cd48b853`.
+This is not independently attested. The new automatic host thread setting
+is separate from this reported run and still needs full candidate replay.
 See [loader contract, evidence and remaining trust boundaries](loader/README.md).
