@@ -101,3 +101,8 @@ intentional ring-3 timeout reported separately. Use workers paused for
 `irqtest`. Any other kernel exception is fatal. Evidence lives under
 `build/trust19-kernel-*/out/`. Automatic host proof worker selection
 is unchanged; guest remains one vCPU.
+
+
+## User-reported conformance
+
+The candidate build on revision `baabd69446be02ee3dbbabb9ffbffd934e1c460a` booted and passed the full guest suite. The kernel mapped 9 RX, 90 RO+NX and 132 RW+NX pages. Kernel WP/data NX probe counts were 2/1 at boot and 4/2 after `trusttest`; the older pool probe was also counted. The bounded result was 80, repeat IRQ test deliberately exhausted its user grant and reclaimed memory, loader roles returned to zero, and the guest exited through the success port. This is user-reported lab evidence, not independent formal hardware verification.

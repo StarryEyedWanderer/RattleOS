@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run storage20-build storage20-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -8,6 +8,7 @@ check:
 	python3 -E -B ../tests/check_repository.py
 	python3 -E -B tools/check_layout.py
 	python3 -E -B tools/test_proof_threads.py
+	python3 -E -B tools/test_storage_disk.py
 
 # Candidate-only profile. It never overwrites the historical build or pins.
 CANDIDATE_REPO ?= $(HOME)/src/open-rattle-candidate
@@ -45,3 +46,9 @@ trust19-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --trust19
 trust19-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --trust19 --run
+
+# Milestone 20: dedicated persistent disk; prior profiles retain q35/no disk.
+storage20-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --storage20
+storage20-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --storage20 --run

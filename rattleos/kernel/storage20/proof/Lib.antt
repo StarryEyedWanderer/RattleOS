@@ -1,0 +1,84 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.storagecore.crate.needs as needs
+
+pub recover {𝓁} : needs.recover-needs {𝓁}
+recover = record {
+  returns-then-b-eq0-clause-range = λ known. grind_qf;
+  returns-then-b-eq0-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-clause-complete_b = λ known. λ allowed. grind_qf;
+  returns-then-a-eq0-clause-range = λ known. grind_qf;
+  returns-then-a-eq0-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-a-eq0-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-a-eq0-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-a-eq0-clause-complete_b = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-2-clause-range = λ known. grind_qf;
+  returns-then-b-eq0-2-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-2-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-2-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq0-2-clause-complete_b = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-clause-range = λ known. grind_qf;
+  returns-then-b-eq1-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-clause-complete_b = λ known. λ allowed. grind_qf;
+  overflow_sub-a = λ known. grind_qf;
+  returns-then-a-eq1-clause-range = λ known. grind_qf;
+  returns-then-a-eq1-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-a-eq1-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-a-eq1-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-a-eq1-clause-complete_b = λ known. λ allowed. grind_qf;
+  returns-then-a-b-clause-range = λ known. grind_qf;
+  returns-then-a-b-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-a-b-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-a-b-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-a-b-clause-complete_b = λ known. λ allowed. grind_qf;
+  overflow_sub-b = λ known. grind_qf;
+  returns-then-b-eq1-2-clause-range = λ known. grind_qf;
+  returns-then-b-eq1-2-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-2-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-2-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-then-b-eq1-2-clause-complete_b = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-sound_a = λ known. λ allowed. grind_qf;
+  returns-clause-sound_b = λ known. λ allowed. grind_qf;
+  returns-clause-complete_a = λ known. λ allowed. grind_qf;
+  returns-clause-complete_b = λ known. λ allowed. grind_qf;
+}
+
+pub slot_sector {𝓁} : needs.slot_sector-needs {𝓁}
+slot_sector = record {
+  returns-then-slot-ge32-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-slot-ge32-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-bank-ge2-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-bank-ge2-clause-complete = λ known. λ allowed. grind_qf;
+  overflow_mul-result = λ known. grind_qf;
+  overflow_add-result = λ known. grind_qf;
+  overflow_add-result-2 = λ known. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}
+
+pub next_version {𝓁} : needs.next_version-needs {𝓁}
+next_version = record {
+  returns-then-current-eq0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-current-eq0-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-current-eq4294967295-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-current-eq4294967295-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-length-ne0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-length-ne0-clause-complete = λ known. λ allowed. grind_qf;
+  overflow_add-result = λ known. grind_qf;
+  returns-then-kind-eq0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-kind-eq0-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-kind-ne1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-kind-ne1-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-length-eq0-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-length-eq0-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-length-gt64-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-length-gt64-clause-complete = λ known. λ allowed. grind_qf;
+  overflow_add-result-2 = λ known. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}

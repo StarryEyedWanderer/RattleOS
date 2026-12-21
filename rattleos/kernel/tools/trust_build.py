@@ -91,12 +91,12 @@ static int mem17_roots(int split) {
     p=out/"kernel19.c";p.write_text(src);return p
 
 
-def link_and_test_build(out,elf_leaf):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=()):
     for n,(code,sha) in LEAVES.items():base.check_hash(out/(n+".bin"),sha)
     base.run("as","--64",TRUST/"leaves.S","-o","trust19-leaves.o",cwd=out)
     base.run("as","--64",TRUST/"probes.S","-o","trust19-probes.o",cwd=out)
-    irq.link_and_test_build(out,elf_leaf,compose_fn=compose,
-        extra_objects=("trust19-leaves.o","trust19-probes.o"),linker_source=TRUST/"linker.ld")
+    irq.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,
+        extra_objects=("trust19-leaves.o","trust19-probes.o",*extra_objects),linker_source=TRUST/"linker.ld")
     raw=(out/"kernel64.elf").read_bytes()
     for n,(code,sha) in LEAVES.items():elf_leaf(raw,"rattle_boot_"+n,code)
     info=audit.check_image(raw)
@@ -108,7 +108,7 @@ def link_and_test_build(out,elf_leaf):
              "trust19-leaves.o","trust19-allocator.o","-o","trust19-test",cwd=out)
 
 
-def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+def prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     irq.prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     src=TRUST/"proof"
     prove(base.sandbox_command(bwrap,tools,repo,src,out),out,"bootcore","trust19")
@@ -124,5 +124,9 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
         require(hashlib.sha256(actual).hexdigest()==sha,"Trust19 code changed")
         (out/(n+".bin")).write_bytes(actual)
     print("[PASS] Fresh proved kernel permissions, boot pointer bounds and record traversal",flush=True)
+
+
+def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+    prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     link_and_test_build(out,elf_leaf)
     audit.write_ledger(out,tools,migration)

@@ -21,6 +21,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `memory17/` | Milestone 17 ownership and PTE flag proof, physical frame-pair check, supervisor alias protection and conformance |
 | `sched18/` | Milestone 18 finite grants, exact tick debit, interrupt routing, frame validation and hardware timer test harness |
 | `trust19/` | Milestone 19 kernel mappings, boot parser bounds, protection probes, exact proof leaves and link audit |
+| `storage20/` | Milestone 20 record format, proof-checked recovery, IDE polling and fault-injection tests |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -251,4 +252,15 @@ make -C rattleos/kernel trust19-run
 make -C rattleos/kernel trust19-build
 ```
 
-The kernel image itself is split into RX text, RO+NX constants and RW+NX data before allocator/scheduler testing; unused bootstrap aliases are removed. Three total Rattle policy decisions govern the permission flags, boot pointer bounds and variable record traversal. The build replays earlier proofs, pins the three exact new leaves, tests the parser and 15,416,497 native inputs, audits final ELF regions and emits a partial trust ledger. In the guest, `truststats` checks mappings and counters, and `trusttest` repeats two deliberate supervisor write-protection faults and one data-execution NX fault. Historical proof/native and link evidence passed locally; the pinned candidate's fresh replay and actual guest tests remain pending. See [Trust19 design](trust19/README.md). Neither the privileged adapter nor the entire boot chain is verified; strict mode still denies all packages.
+The kernel image itself is split into RX text, RO+NX constants and RW+NX data before allocator/scheduler testing; unused bootstrap aliases are removed. Three total Rattle policy decisions govern the permission flags, boot pointer bounds and variable record traversal. The build replays earlier proofs, pins the three exact new leaves, tests the parser and 15,416,497 native inputs, audits final ELF regions and emits a partial trust ledger. In the guest, `truststats` checks mappings and counters, and `trusttest` repeats two deliberate supervisor write-protection faults and one data-execution NX fault. Historical proof/native and link evidence passed locally; the pinned candidate's fresh replay and actual guest tests were subsequently reported successful by the user. See [Trust19 design](trust19/README.md). Neither the privileged adapter nor the entire boot chain is verified; strict mode still denies all packages.
+
+
+## Milestone 20 persistent record store
+
+```sh
+make -C rattleos/kernel storage20-run
+# Build only:
+make -C rattleos/kernel storage20-build
+```
+
+This profile preserves Trust19 and adds a 1 MiB persistent lab file under `build/storage20.img`. QEMU uses its `pc` machine and a dedicated primary-master IDE disk (older profiles retain q35 with no disk). Three total Rattle functions govern two-copy recovery, bounded sector addresses and version advancement. A privileged poll-only adapter performs a single-sector copy-on-write, flush and exact readback; a fixed test slot is separate from the 31 user slots. Use `fsput 1 hello`, `fsget 1`, `fsstat`, `fsdel 1` and `fstest`. The historical proof/native/link validation passed; fresh candidate replay, real IDE behavior and cross-boot persistence remain pending. See [RFS-20 design and acceptance criteria](storage20/README.md). Storage data is not mapped for execution and strict admission remains unchanged.

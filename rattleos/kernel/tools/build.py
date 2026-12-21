@@ -143,7 +143,7 @@ def link_checked_payloads(out, kernel_source=None, extra_objects=(), boot_source
     py("verify_image.py", out/"kernel.elf")
 
 
-def qemu(image):
+def qemu(image,machine="q35",extra_args=()):
     if digest(image) != (image.parent/"kernel.sha256").read_text().strip():
         raise RuntimeError("Image changed after build")
     accel = os.environ.get("RATTLEOS_ACCEL", "auto")
@@ -151,9 +151,9 @@ def qemu(image):
         accel = "kvm" if os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg"
     if accel not in ("kvm", "tcg"):
         raise RuntimeError("RATTLEOS_ACCEL must be auto, kvm, or tcg")
-    cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", accel, "-cpu", "host" if accel == "kvm" else "max",
+    cmd = ["qemu-system-x86_64", "-machine", machine, "-accel", accel, "-cpu", "host" if accel == "kvm" else "max",
            "-smp", "1", "-m", "64M", "-kernel", str(image), "-nic", "none", "-no-reboot", "-nographic",
-           "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04"]
+           "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04", *extra_args]
     result = subprocess.run(cmd)
     if result.returncode != 33:
         raise RuntimeError(f"QEMU exited without normal guest success code: {result.returncode}")
