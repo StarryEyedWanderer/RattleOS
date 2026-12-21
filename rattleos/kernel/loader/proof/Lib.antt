@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.loadercore.crate.needs as needs
+
+pub advance {𝓁} : needs.advance-needs {𝓁}
+advance = record {
+  returns-then-evidence-ne1-clause-range = λ known. grind_qf;
+  returns-then-evidence-ne1-clause-fail_evidence = λ known. λ allowed. grind_qf;
+  returns-then-evidence-ne1-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-evidence-ne1-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-phase-ge6-clause-range = λ known. grind_qf;
+  returns-then-phase-ge6-clause-fail_evidence = λ known. λ allowed. grind_qf;
+  returns-then-phase-ge6-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-phase-ge6-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-event-phase-clause-range = λ known. grind_qf;
+  returns-then-event-phase-clause-fail_evidence = λ known. λ allowed. grind_qf;
+  returns-then-event-phase-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-event-phase-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-fail_evidence = λ known. λ allowed. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+  overflow_add-phase = λ known. grind_qf;
+}

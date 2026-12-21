@@ -129,11 +129,11 @@ def link_kernel(out):
     link_checked_payloads(out)
 
 
-def link_checked_payloads(out):
+def link_checked_payloads(out, kernel_source=None, extra_objects=()):
     # Both profiles must independently validate their package and exact leaf bytes first.
     run("as", "--64", "-I", ARCH, "-I", K/"admission", ARCH/"boot.S", "-o", "boot.o", cwd=out)
-    run("gcc", *KERNEL_FLAGS, *INCLUDES, f"-I{out}", K/"kernel.c", "-o", "kernel.o", cwd=out)
-    run("ld", "-m", "elf_x86_64", "-T", ARCH/"linker.ld", "-o", "kernel64.elf", "boot.o", "kernel.o", cwd=out)
+    run("gcc", *KERNEL_FLAGS, *INCLUDES, f"-I{out}", kernel_source or K/"kernel.c", "-o", "kernel.o", cwd=out)
+    run("ld", "-m", "elf_x86_64", "-T", ARCH/"linker.ld", "-o", "kernel64.elf", "boot.o", "kernel.o", *extra_objects, cwd=out)
     run("objcopy", "-O", "elf32-i386", "kernel64.elf", "kernel.elf", cwd=out)
     for script in ("export_allocator.py", "export_scheduler.py", "export_gate.py"):
         py(script, "verify", out/"kernel.elf")

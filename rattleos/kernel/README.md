@@ -16,6 +16,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `syscalls/` | Ring-3 trap/return dispatch; all system calls denied by the current leaf profile |
 | `userspace/` | Ring-3 state and runtime composition |
 | `admission/` | Package identity, admission proof, W^X loader, fixed RCS-1 reference and conformance |
+| `loader/` | Milestone 15 phase proof, exact leaf, replacement loader adapter and conformance (separate development target) |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -164,3 +165,24 @@ This user-reported run is not independently attested; the generated
 call table, toolchain/checker trust and wider machine correspondence
 still require review. Any difference in exact audited leaves, package
 replay, negative checks or link/boot requirements stops the build.
+
+## Milestone 15 loader foundation
+
+```sh
+make -C rattleos/kernel loader15-run
+# Or replay proofs/build without QEMU:
+make -C rattleos/kernel loader15-build
+```
+
+This separate profile extends the pinned Open Rattle candidate with a total
+Rattle transition contract, negative theorem test, exact 34-byte machine
+leaf and new loader adapter. The six ordered phases cover admission,
+staging, seal authorization, entry authorization, return and reclamation.
+Boot-time fault injections exercise copy corruption, user aliases and a
+failed seal while the page tables are inactive. The previous kernel and
+candidate targets and strict deny-all policy remain unchanged.
+
+The historical source proof and false-implementation rejection passed;
+local kernel link and native suites passed with historical artifacts.
+Fresh candidate replay and QEMU boot are pending on the user's host.
+See [loader contract, evidence and remaining trust boundaries](loader/README.md).

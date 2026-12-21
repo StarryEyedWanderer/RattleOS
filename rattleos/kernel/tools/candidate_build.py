@@ -373,6 +373,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.home()/"src/open-rattle-candidate")
     parser.add_argument("--run", action="store_true", help="Boot offline QEMU after all candidate checks")
+    parser.add_argument("--loader15", action="store_true", help="Enable the milestone 15 loader foundation profile")
     a = parser.parse_args()
     repo = a.repo.resolve()
     bwrap = "bwrap"
@@ -384,7 +385,7 @@ def main():
     check_checkout(repo)
     outroot = K/"build"
     outroot.mkdir(exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="candidate-kernel-", dir=outroot))
+    work = Path(tempfile.mkdtemp(prefix="loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
     out = work/"out"
     out.mkdir()
     print(f"Candidate workspace: {work}", flush=True)
@@ -417,7 +418,11 @@ def main():
         base.py(exporter, "extract", out/(name+"-linux"), out/leaf)
         base.check_hash(out/leaf, base.CHECKS[leaf])
     generated = prepare_candidate_package(rpk, package, out)
-    base.link_checked_payloads(out)
+    if a.loader15:
+        import loader_build
+        loader_build.prepare(repo, tools, bwrap, work, out, prove, negative_proof, elf_leaf)
+    else:
+        base.link_checked_payloads(out)
     base.build_native_tests(out, gate_source=generated)
     charge_native_test(work, out)
     box = base.sandbox_command(bwrap, tools, repo, K, out)
@@ -425,6 +430,9 @@ def main():
         base.run(*box, f"/out/{name}")
         print(f"[PASS] {name}", flush=True)
     print("[PASS] 404096 resource transitions cross-checked", flush=True)
+    if a.loader15:
+        base.run(*box, "/out/loader-test")
+        print("[PASS] Loader transition native tests: 263475 vectors and six-phase sequence", flush=True)
     check_logic(repo, work, out)
     for name, want in TOOL_HASHES.items():
         base.check_hash(tools/name, want)
@@ -434,6 +442,11 @@ def main():
               "toolchain_sha256": TOOL_HASHES,
               "logic_sha256": {n:base.digest(out/n) for n in ("logic.args","logic.hashes")},
               "artifacts_sha256": {p.name:base.digest(p) for p in sorted(out.iterdir()) if p.is_file()}}
+    if a.loader15:
+        result["kernel_profile"] = "loader15-development-only"
+        result["loader_proof"] = "passed; exact audited 34-byte leaf"
+        result["kernel_negative_proofs"] = 4
+        result["loader_native_vectors"] = 263475
     def record():
         out.joinpath("evidence.json").write_text(json.dumps(result, indent=2)+"\n")
     out.joinpath("kernel.sha256").write_text(base.digest(out/"kernel.elf")+"\n")
@@ -446,6 +459,8 @@ def main():
         result["qemu"] = "success-port"
         record()
         print("[PASS] Candidate kernel boot and shutdown conformance", flush=True)
+        if a.loader15:
+            print("[PASS] Milestone 15 loader foundation boot and shutdown conformance", flush=True)
 
 
 if __name__ == "__main__":

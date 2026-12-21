@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -14,3 +14,9 @@ candidate-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)"
 candidate-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --run
+
+# Milestone 15: separate loader foundation; historical and candidate targets unchanged.
+loader15-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --loader15
+loader15-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --loader15 --run

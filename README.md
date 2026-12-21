@@ -6,13 +6,14 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 14.5 — candidate kernel conformance demonstrated; trust review pending |
+| Research prototype | x86-64 / QEMU | Milestone 15 — loader foundation implemented; candidate proof replay and QEMU validation pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
 ## Explore the project
 
 - [Build the standalone kernel](rattleos/kernel/README.md)
+- [Milestone 15 loader foundation](rattleos/kernel/loader/README.md)
 - [Reproduce the historical experiments](rattleos/README.md)
 - [Roadmap and acceptance criteria](rattleos/ROADMAP.md)
 - [Architecture and verification boundaries](rattleos/docs/ARCHITECTURE.md)
@@ -64,6 +65,14 @@ make -C rattleos/kernel run
 The static repository check verifies source syntax, historical script digests, the exact RFX-P1 fixture identity and equivalence of the newly extracted modular kernel to milestone 12. It does **not** build the compiler, prove the kernel, or run a VM. Full lab reproduction requires a compatible pinned toolchain and Linux host dependencies; start with the [build guide](rattleos/README.md).
 
 The pinned Open Rattle candidate completed independent bootstrap, restricted compatibility probes, separate kernel/package proof replay and offline QEMU boot/shutdown in user-reported runs. The candidate build preserves the exact historical executable leaves and remains development-only. Trust review and independent reproduction remain before replacing historical pins.
+
+For the new development loader foundation, using the same pinned candidate checkout:
+
+```bash
+make -C rattleos/kernel loader15-run
+```
+
+This adds a total Rattle phase-transition theorem and an audited exact machine leaf to the actual loader path; the full privileged adapter and boot chain are not formally verified. See the [loader contract and evidence](rattleos/kernel/loader/README.md).
 
 ## Repository layout
 
