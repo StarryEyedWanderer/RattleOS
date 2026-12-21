@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run storage20-build storage20-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run storage20-build storage20-run device21-build device21-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -52,3 +52,9 @@ storage20-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --storage20
 storage20-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --storage20 --run
+
+# Milestone 21: explicit I/O capability and ATA protocol gate.
+device21-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --device21
+device21-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --device21 --run

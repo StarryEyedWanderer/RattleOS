@@ -1,0 +1,113 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.devicecore.crate.needs as needs
+
+pub port_allowed {𝓁} : needs.port_allowed-needs {𝓁}
+port_allowed = record {
+  returns-then-port-eq1021-clause-binary = λ known. grind_qf;
+  returns-then-port-eq1021-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1021-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1020-clause-binary = λ known. grind_qf;
+  returns-then-port-eq1020-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1020-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq160-clause-binary = λ known. grind_qf;
+  returns-then-port-eq160-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq160-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq161-clause-binary = λ known. grind_qf;
+  returns-then-port-eq161-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq161-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq67-clause-binary = λ known. grind_qf;
+  returns-then-port-eq67-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq67-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1014-clause-binary = λ known. grind_qf;
+  returns-then-port-eq1014-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1014-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1014-2-clause-binary = λ known. grind_qf;
+  returns-then-port-eq1014-2-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq1014-2-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq496-clause-binary = λ known. grind_qf;
+  returns-then-port-eq496-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq496-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq496-2-clause-binary = λ known. grind_qf;
+  returns-then-port-eq496-2-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq496-2-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq128-clause-binary = λ known. grind_qf;
+  returns-then-port-eq128-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq128-clause-complete = λ known. λ allowed. grind_qf;
+  returns-then-port-eq244-clause-binary = λ known. grind_qf;
+  returns-then-port-eq244-clause-sound = λ known. λ allowed. grind_qf;
+  returns-then-port-eq244-clause-complete = λ known. λ allowed. grind_qf;
+  returns-clause-binary = λ known. grind_qf;
+  returns-clause-sound = λ known. λ allowed. grind_qf;
+  returns-clause-complete = λ known. λ allowed. grind_qf;
+}
+
+pub ata_begin {𝓁} : needs.ata_begin-needs {𝓁}
+ata_begin = record {
+  returns-then-lba-eq0-clause-range = λ known. grind_qf;
+  returns-then-lba-eq0-clause-sound = λ known. grind_qf;
+  returns-then-lba-eq0-clause-identify = λ known. λ allowed. grind_qf;
+  returns-then-lba-eq0-clause-read = λ known. λ allowed. grind_qf;
+  returns-then-lba-eq0-clause-write = λ known. λ allowed. grind_qf;
+  returns-then-lba-le64-clause-range = λ known. grind_qf;
+  returns-then-lba-le64-clause-sound = λ known. grind_qf;
+  returns-then-lba-le64-clause-identify = λ known. λ allowed. grind_qf;
+  returns-then-lba-le64-clause-read = λ known. λ allowed. grind_qf;
+  returns-then-lba-le64-clause-write = λ known. λ allowed. grind_qf;
+  returns-then-lba-le64-2-clause-range = λ known. grind_qf;
+  returns-then-lba-le64-2-clause-sound = λ known. grind_qf;
+  returns-then-lba-le64-2-clause-identify = λ known. λ allowed. grind_qf;
+  returns-then-lba-le64-2-clause-read = λ known. λ allowed. grind_qf;
+  returns-then-lba-le64-2-clause-write = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-sound = λ known. grind_qf;
+  returns-clause-identify = λ known. λ allowed. grind_qf;
+  returns-clause-read = λ known. λ allowed. grind_qf;
+  returns-clause-write = λ known. λ allowed. grind_qf;
+}
+
+pub ata_event {𝓁} : needs.ata_event-needs {𝓁}
+ata_event = record {
+  returns-then-phase-eq2-clause-range = λ known. grind_qf;
+  returns-then-phase-eq2-clause-sound = λ known. grind_qf;
+  returns-then-phase-eq2-clause-word = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-clause-idle = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-clause-pending = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-clause-flush = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-clause-range = λ known. grind_qf;
+  returns-then-phase-eq3-clause-sound = λ known. grind_qf;
+  returns-then-phase-eq3-clause-word = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-clause-idle = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-clause-pending = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-clause-flush = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-2-clause-range = λ known. grind_qf;
+  returns-then-phase-eq2-2-clause-sound = λ known. grind_qf;
+  returns-then-phase-eq2-2-clause-word = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-2-clause-idle = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-2-clause-pending = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq2-2-clause-flush = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq5-clause-range = λ known. grind_qf;
+  returns-then-phase-eq5-clause-sound = λ known. grind_qf;
+  returns-then-phase-eq5-clause-word = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq5-clause-idle = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq5-clause-pending = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq5-clause-flush = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-2-clause-range = λ known. grind_qf;
+  returns-then-phase-eq3-2-clause-sound = λ known. grind_qf;
+  returns-then-phase-eq3-2-clause-word = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-2-clause-idle = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-2-clause-pending = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq3-2-clause-flush = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq4-clause-range = λ known. grind_qf;
+  returns-then-phase-eq4-clause-sound = λ known. grind_qf;
+  returns-then-phase-eq4-clause-word = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq4-clause-idle = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq4-clause-pending = λ known. λ allowed. grind_qf;
+  returns-then-phase-eq4-clause-flush = λ known. λ allowed. grind_qf;
+  returns-clause-range = λ known. grind_qf;
+  returns-clause-sound = λ known. grind_qf;
+  returns-clause-word = λ known. λ allowed. grind_qf;
+  returns-clause-idle = λ known. λ allowed. grind_qf;
+  returns-clause-pending = λ known. λ allowed. grind_qf;
+  returns-clause-flush = λ known. λ allowed. grind_qf;
+}

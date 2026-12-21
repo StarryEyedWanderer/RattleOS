@@ -22,6 +22,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `sched18/` | Milestone 18 finite grants, exact tick debit, interrupt routing, frame validation and hardware timer test harness |
 | `trust19/` | Milestone 19 kernel mappings, boot parser bounds, protection probes, exact proof leaves and link audit |
 | `storage20/` | Milestone 20 record format, proof-checked recovery, IDE polling and fault-injection tests |
+| `device21/` | Milestone 21 port capability and ATA protocol proof leaves, checked adapters, native and linked-image tests |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -263,4 +264,15 @@ make -C rattleos/kernel storage20-run
 make -C rattleos/kernel storage20-build
 ```
 
-This profile preserves Trust19 and adds a 1 MiB persistent lab file under `build/storage20.img`. QEMU uses its `pc` machine and a dedicated primary-master IDE disk (older profiles retain q35 with no disk). Three total Rattle functions govern two-copy recovery, bounded sector addresses and version advancement. A privileged poll-only adapter performs a single-sector copy-on-write, flush and exact readback; a fixed test slot is separate from the 31 user slots. Use `fsput 1 hello`, `fsget 1`, `fsstat`, `fsdel 1` and `fstest`. The historical proof/native/link validation passed; fresh candidate replay, real IDE behavior and cross-boot persistence remain pending. See [RFS-20 design and acceptance criteria](storage20/README.md). Storage data is not mapped for execution and strict admission remains unchanged.
+This profile preserves Trust19 and adds a 1 MiB persistent lab file under `build/storage20.img`. QEMU uses its `pc` machine and a dedicated primary-master IDE disk (older profiles retain q35 with no disk). Three total Rattle functions govern two-copy recovery, bounded sector addresses and version advancement. A privileged poll-only adapter performs a single-sector copy-on-write, flush and exact readback; a fixed test slot is separate from the 31 user slots. Use `fsput 1 hello`, `fsget 1`, `fsstat`, `fsdel 1` and `fstest`. The historical proof/native/link validation passed; fresh candidate replay, actual IDE operations, repeat scratch test and shutdown were reported successful by the user. Cross-boot persistence remains pending. See [RFS-20 design and acceptance criteria](storage20/README.md). Storage data is not mapped for execution and strict admission remains unchanged.
+
+
+## Milestone 21 checked device capabilities
+
+```sh
+make -C rattleos/kernel device21-run
+# Build only:
+make -C rattleos/kernel device21-build
+```
+
+The same RFS-20 lab disk is reused. The new profile places all C kernel port accesses behind explicit capability, width and direction checks, enforces exact ATA command/data/flush phases, uses bounded poll counts and poisons failed device transactions. Historical proofs, three negative variants, 12 native suites (including actual ATA adapter mock), and final link/I/O audit passed locally. Fresh candidate replay and QEMU conformance remain pending. Guest commands `devstats` and `devtest` provide accounting and repeat tests; `fsget 1` and `fsget 2` can verify records after the earlier shutdown. See [device21](device21/README.md). The two pre-C emergency exit instructions and privileged implementation/hardware remain trusted; no general device proof or new user admission is claimed.

@@ -1,0 +1,73 @@
+// Explicit device, unsigned full-width address, operation code.
+#[inline(never)]
+#[total]
+pub fn port_allowed(dev: u32, port: u32, op: u32) -> u32
+    ensures binary {result ≤ 1}
+    ensures sound {(result ≡ 1) → (((dev ≡ 1) × (op ≡ 1) × ((port ≡ 1016) ⊎ (port ≡ 1021))) ⊎ ((dev ≡ 1) × (op ≡ 2) × ((port ≡ 1016) ⊎ (port ≡ 1017) ⊎ (port ≡ 1018) ⊎ (port ≡ 1019) ⊎ (port ≡ 1020))) ⊎ ((dev ≡ 2) × (op ≡ 1) × ((port ≡ 32) ⊎ (port ≡ 160))) ⊎ ((dev ≡ 2) × (op ≡ 2) × ((port ≡ 32) ⊎ (port ≡ 33) ⊎ (port ≡ 160) ⊎ (port ≡ 161))) ⊎ ((dev ≡ 3) × (op ≡ 2) × ((port ≡ 64) ⊎ (port ≡ 67))) ⊎ ((dev ≡ 4) × (op ≡ 1) × ((port ≡ 500) ⊎ (port ≡ 501) ⊎ (port ≡ 503) ⊎ (port ≡ 1014))) ⊎ ((dev ≡ 4) × (op ≡ 2) × ((port ≡ 498) ⊎ (port ≡ 499) ⊎ (port ≡ 500) ⊎ (port ≡ 501) ⊎ (port ≡ 502) ⊎ (port ≡ 503) ⊎ (port ≡ 1014))) ⊎ ((dev ≡ 4) × (op ≡ 3) × (port ≡ 496)) ⊎ ((dev ≡ 4) × (op ≡ 4) × (port ≡ 496)) ⊎ ((dev ≡ 5) × (op ≡ 2) × (port ≡ 128)) ⊎ ((dev ≡ 6) × (op ≡ 5) × (port ≡ 244)))}
+    ensures complete {(((dev ≡ 1) × (op ≡ 1) × ((port ≡ 1016) ⊎ (port ≡ 1021))) ⊎ ((dev ≡ 1) × (op ≡ 2) × ((port ≡ 1016) ⊎ (port ≡ 1017) ⊎ (port ≡ 1018) ⊎ (port ≡ 1019) ⊎ (port ≡ 1020))) ⊎ ((dev ≡ 2) × (op ≡ 1) × ((port ≡ 32) ⊎ (port ≡ 160))) ⊎ ((dev ≡ 2) × (op ≡ 2) × ((port ≡ 32) ⊎ (port ≡ 33) ⊎ (port ≡ 160) ⊎ (port ≡ 161))) ⊎ ((dev ≡ 3) × (op ≡ 2) × ((port ≡ 64) ⊎ (port ≡ 67))) ⊎ ((dev ≡ 4) × (op ≡ 1) × ((port ≡ 500) ⊎ (port ≡ 501) ⊎ (port ≡ 503) ⊎ (port ≡ 1014))) ⊎ ((dev ≡ 4) × (op ≡ 2) × ((port ≡ 498) ⊎ (port ≡ 499) ⊎ (port ≡ 500) ⊎ (port ≡ 501) ⊎ (port ≡ 502) ⊎ (port ≡ 503) ⊎ (port ≡ 1014))) ⊎ ((dev ≡ 4) × (op ≡ 3) × (port ≡ 496)) ⊎ ((dev ≡ 4) × (op ≡ 4) × (port ≡ 496)) ⊎ ((dev ≡ 5) × (op ≡ 2) × (port ≡ 128)) ⊎ ((dev ≡ 6) × (op ≡ 5) × (port ≡ 244))) → result ≡ 1}
+{
+    if dev == 1 && op == 1 && (port == 1016 || port == 1021) { return 1; }
+    if dev == 1 && op == 2 && (port == 1016 || port == 1017 || port == 1018 || port == 1019 || port == 1020) { return 1; }
+    if dev == 2 && op == 1 && (port == 32 || port == 160) { return 1; }
+    if dev == 2 && op == 2 && (port == 32 || port == 33 || port == 160 || port == 161) { return 1; }
+    if dev == 3 && op == 2 && (port == 64 || port == 67) { return 1; }
+    if dev == 4 && op == 1 && (port == 500 || port == 501 || port == 503 || port == 1014) { return 1; }
+    if dev == 4 && op == 2 && (port == 498 || port == 499 || port == 500 || port == 501 || port == 502 || port == 503 || port == 1014) { return 1; }
+    if dev == 4 && op == 3 && (port == 496) { return 1; }
+    if dev == 4 && op == 4 && (port == 496) { return 1; }
+    if dev == 5 && op == 2 && (port == 128) { return 1; }
+    if dev == 6 && op == 5 && (port == 244) { return 1; }
+    0
+}
+
+
+// Device command begin: 1 identify, 2 read, 3 write. Zero denies.
+// No command by an idle/unidentified or unarmed adapter except identify.
+#[inline(never)]
+#[total]
+pub fn ata_begin(identified: u32, armed: u32, cmd: u32, lba: u32) -> u32
+    ensures range {result ≤ 3}
+    ensures sound {((result ≡ 0) ⊎ ((result ≡ 1) × (identified ≡ 0) × (armed ≡ 0) × (cmd ≡ 236) × (lba ≡ 0)) ⊎ ((result ≡ 2) × (identified ≡ 1) × (armed ≤ 1) × (cmd ≡ 32) × (lba ≤ 64)) ⊎ ((result ≡ 3) × (identified ≡ 1) × (armed ≡ 1) × (cmd ≡ 48) × (0 < lba) × (lba ≤ 64)))}
+    ensures identify {((identified ≡ 0) × (armed ≡ 0) × (cmd ≡ 236) × (lba ≡ 0)) → result ≡ 1}
+    ensures read {((identified ≡ 1) × (armed ≤ 1) × (cmd ≡ 32) × (lba ≤ 64)) → result ≡ 2}
+    ensures write {((identified ≡ 1) × (armed ≡ 1) × (cmd ≡ 48) × (0 < lba) × (lba ≤ 64)) → result ≡ 3}
+{
+    if identified == 0 && armed == 0 && cmd == 236 && lba == 0 { return 1; }
+    if identified == 1 && armed <= 1 && cmd == 32 && lba <= 64 { return 2; }
+    if identified == 1 && armed == 1 && cmd == 48 && lba > 0 && lba <= 64 { return 3; }
+    0
+}
+
+// Phase 1 identify, 2 read, 3 write, 4 flush-ready, 5 flushing.
+// Event 1 read word, 2 write word, 3 data done, 4 flush done, 5 flush begin.
+// Action 1 consumes a word, 2 finishes idle, 3 marks flush-ready,
+// 4 authorizes a flush command. Every other event fails closed.
+#[inline(never)]
+#[total]
+pub fn ata_event(phase: u32, words: u32, event: u32) -> u32
+    ensures range {result ≤ 4}
+    ensures sound {((result ≡ 0) ⊎ ((result ≡ 1) × (0 < words) × (words ≤ 256) × (((event ≡ 1) × ((phase ≡ 1) ⊎ (phase ≡ 2))) ⊎ ((event ≡ 2) × (phase ≡ 3)))) ⊎ ((result ≡ 2) × (words ≡ 0) × (((event ≡ 3) × ((phase ≡ 1) ⊎ (phase ≡ 2))) ⊎ ((event ≡ 4) × (phase ≡ 5)))) ⊎ ((result ≡ 3) × (words ≡ 0) × (event ≡ 3) × (phase ≡ 3)) ⊎ ((result ≡ 4) × (words ≡ 0) × (event ≡ 5) × (phase ≡ 4)))}
+    ensures word {((0 < words) × (words ≤ 256) × (((event ≡ 1) × ((phase ≡ 1) ⊎ (phase ≡ 2))) ⊎ ((event ≡ 2) × (phase ≡ 3)))) → result ≡ 1}
+    ensures idle {((words ≡ 0) × (((event ≡ 3) × ((phase ≡ 1) ⊎ (phase ≡ 2))) ⊎ ((event ≡ 4) × (phase ≡ 5)))) → result ≡ 2}
+    ensures pending {((words ≡ 0) × (event ≡ 3) × (phase ≡ 3)) → result ≡ 3}
+    ensures flush {((words ≡ 0) × (event ≡ 5) × (phase ≡ 4)) → result ≡ 4}
+{
+    if words > 0 && words <= 256 {
+        if event == 1 && (phase == 1 || phase == 2) { return 1; }
+        if event == 2 && phase == 3 { return 1; }
+    }
+    if words == 0 {
+        if event == 3 && (phase == 1 || phase == 2) { return 2; }
+        if event == 4 && phase == 5 { return 2; }
+        if event == 3 && phase == 3 { return 3; }
+        if event == 5 && phase == 4 { return 4; }
+    }
+    0
+}
+
+fn main() -> u8 {
+    if port_allowed(1,1016,2)!=1 {return 1;}
+    if ata_begin(1,1,48,64)!=3 {return 2;}
+    if ata_event(3,0,3)!=3 {return 3;}
+    0
+}

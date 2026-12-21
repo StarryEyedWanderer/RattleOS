@@ -30,17 +30,17 @@ def compose(out):
     src=replace_once(src,"    trust19_stats();\n    irq18_stats();","    s20_boot();\n    trust19_stats();\n    irq18_stats();")
     p=out/"kernel20.c";p.write_text(src);return p
 
-def link_and_test_build(out,elf_leaf):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=()):
     for n,(code,sha) in LEAVES.items():base.check_hash(out/(n+".bin"),sha)
     base.run("as","--64",STORE/"leaves.S","-o","storage20-leaves.o",cwd=out)
-    trust.link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=("storage20-leaves.o",))
+    trust.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,extra_objects=("storage20-leaves.o",*extra_objects))
     raw=(out/"kernel64.elf").read_bytes()
     for n,(code,sha) in LEAVES.items():elf_leaf(raw,"rattle_store_"+n,code)
     base.run("gcc",*base.NATIVE_FLAGS,*base.INCLUDES,f"-I{K}",STORE/"tests/native.c",base.TESTS/"start.S",
              "storage20-leaves.o","-o","storage20-test",cwd=out)
     print("[PASS] Three exact storage policy leaves in final kernel",flush=True)
 
-def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+def prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     trust.prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     src=STORE/"proof"
     prove(base.sandbox_command(bwrap,tools,repo,src,out),out,"storagecore","storage20")
@@ -56,8 +56,9 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
         require(hashlib.sha256(actual).hexdigest()==sha,"Storage20 policy code changed")
         (out/(n+".bin")).write_bytes(actual)
     print("[PASS] Fresh proved bounded recovery, sector mapping and generation advance",flush=True)
-    link_and_test_build(out,elf_leaf)
-    trust.audit.write_ledger(out,tools,migration)
+
+
+def write_contract(out):
     (out/"storage20-contract.json").write_text(json.dumps({
         "profile":"storage20-development-only","disk_bytes":1048576,"writable_sector_range":[1,64],
         "user_slots":31,"scratch_slot":0,"max_payload":64,"commit_writes":1,
@@ -66,6 +67,13 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
                        "flush success is durable; CRC detects damaged record, not malicious forgery",
                        "trusted bounded PIO, parser, C transaction adapter and device model"],
         "authorization":"development only; no user executable storage admission"},indent=2)+"\n")
+
+
+def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+    prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
+    link_and_test_build(out,elf_leaf)
+    trust.audit.write_ledger(out,tools,migration)
+    write_contract(out)
 
 HEADER=b"RATTLEOS-RFS20-v1".ljust(512,b"\0")
 SIZE=1024*1024
