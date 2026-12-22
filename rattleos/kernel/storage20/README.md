@@ -87,7 +87,7 @@ environment. The user reported successful fresh candidate replay and live
 QEMU IDE conformance on revision `df47eb460c752c0bc82a685d93c7860944964b68`,
 including `Hello-RattleOS` at generation 1, slot 2 tombstone at generation
 2, denial of slot 32, repeat scratch test, bounded result 80 and clean
-shutdown. A read after a separate boot remains to be demonstrated. The live test deliberately
+shutdown. A read after a separate boot was subsequently confirmed in the milestone 21 guest: slot 1 contained Hello-RattleOS at generation 1 and slot 2 was a tombstone at generation 2. The live test deliberately
 writes an invalid inactive copy in scratch slot zero, then checks
 recovery, normal replacement and a tombstone. This is not a physical
 power-loss simulation. All user slots remain unchanged by the test.

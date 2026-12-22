@@ -13,7 +13,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `memory/` | Physical allocator, boot memory map, user page mappings, Rattle/AnTT allocation proof |
 | `sched/` | Task state, scheduling and preemption, Rattle/AnTT scheduling proof |
 | `drivers/` | 16550 UART, serial ring, 8259 PIC and 8254 PIT |
-| `syscalls/` | Ring-3 trap/return dispatch; all system calls denied by the current leaf profile |
+| `syscalls/` | Historical ring-3 trap/return dispatch; prior leaf profiles deny all system calls |
 | `userspace/` | Ring-3 state and runtime composition |
 | `admission/` | Package identity, admission proof, W^X loader, fixed RCS-1 reference and conformance |
 | `loader/` | Milestone 15 phase proof, exact leaf, replacement loader adapter and conformance (separate development target) |
@@ -23,6 +23,7 @@ not a fully verified kernel or an alternative unproved boot path.
 | `trust19/` | Milestone 19 kernel mappings, boot parser bounds, protection probes, exact proof leaves and link audit |
 | `storage20/` | Milestone 20 record format, proof-checked recovery, IDE polling and fault-injection tests |
 | `device21/` | Milestone 21 port capability and ATA protocol proof leaves, checked adapters, native and linked-image tests |
+| `sys22/` | Milestone 22 syscall contract, exact shim and abstract machine path, trusted checked adapter and tests |
 | `shell/` | Console command parsing and dispatch |
 | `tests/` | Native allocator/scheduler/gate/IRET checks and unadmitted ELF fixture |
 | `tools/` | Proof replay, pinned-leaf export, final-image checks and build driver |
@@ -264,7 +265,7 @@ make -C rattleos/kernel storage20-run
 make -C rattleos/kernel storage20-build
 ```
 
-This profile preserves Trust19 and adds a 1 MiB persistent lab file under `build/storage20.img`. QEMU uses its `pc` machine and a dedicated primary-master IDE disk (older profiles retain q35 with no disk). Three total Rattle functions govern two-copy recovery, bounded sector addresses and version advancement. A privileged poll-only adapter performs a single-sector copy-on-write, flush and exact readback; a fixed test slot is separate from the 31 user slots. Use `fsput 1 hello`, `fsget 1`, `fsstat`, `fsdel 1` and `fstest`. The historical proof/native/link validation passed; fresh candidate replay, actual IDE operations, repeat scratch test and shutdown were reported successful by the user. Cross-boot persistence remains pending. See [RFS-20 design and acceptance criteria](storage20/README.md). Storage data is not mapped for execution and strict admission remains unchanged.
+This profile preserves Trust19 and adds a 1 MiB persistent lab file under `build/storage20.img`. QEMU uses its `pc` machine and a dedicated primary-master IDE disk (older profiles retain q35 with no disk). Three total Rattle functions govern two-copy recovery, bounded sector addresses and version advancement. A privileged poll-only adapter performs a single-sector copy-on-write, flush and exact readback; a fixed test slot is separate from the 31 user slots. Use `fsput 1 hello`, `fsget 1`, `fsstat`, `fsdel 1` and `fstest`. The historical proof/native/link validation passed; fresh candidate replay, actual IDE operations, repeat scratch test and shutdown were reported successful by the user. Cross-boot persistence was subsequently confirmed in the milestone 21 guest. See [RFS-20 design and acceptance criteria](storage20/README.md). Storage data is not mapped for execution and strict admission remains unchanged.
 
 
 ## Milestone 21 checked device capabilities
@@ -275,4 +276,15 @@ make -C rattleos/kernel device21-run
 make -C rattleos/kernel device21-build
 ```
 
-The same RFS-20 lab disk is reused. The new profile places all C kernel port accesses behind explicit capability, width and direction checks, enforces exact ATA command/data/flush phases, uses bounded poll counts and poisons failed device transactions. Historical proofs, three negative variants, 12 native suites (including actual ATA adapter mock), and final link/I/O audit passed locally. Fresh candidate replay and QEMU conformance remain pending. Guest commands `devstats` and `devtest` provide accounting and repeat tests; `fsget 1` and `fsget 2` can verify records after the earlier shutdown. See [device21](device21/README.md). The two pre-C emergency exit instructions and privileged implementation/hardware remain trusted; no general device proof or new user admission is claimed.
+The same RFS-20 lab disk is reused. The new profile places all C kernel port accesses behind explicit capability, width and direction checks, enforces exact ATA command/data/flush phases, uses bounded poll counts and poisons failed device transactions. Historical proofs, three negative variants, 12 native suites (including actual ATA adapter mock), and final link/I/O audit passed locally. The user subsequently reported successful live guest device tests and persistent records across boot; no shutdown log was included. Guest commands `devstats` and `devtest` provide accounting and repeat tests; `fsget 1` and `fsget 2` can verify records after the earlier shutdown. See [device21](device21/README.md). The two pre-C emergency exit instructions and privileged implementation/hardware remain trusted; no general device proof or new user admission is claimed.
+
+
+## Milestone 22 contract syscall ABI
+
+```sh
+make -C rattleos/kernel sys22-run
+# Build only:
+make -C rattleos/kernel sys22-build
+```
+
+The SYS22 profile keeps every earlier loader, device and storage restriction. Only an exact 20-byte shim can make the native scalar syscalls: version, capability-gated printable ASCII, and remaining credits. Every positive-credit attempt is charged. Four Rattle total policies, an exact abstract path model and negative controls passed with historical proof-derived inputs; linked-image audits and 14 native suites passed. Fresh candidate replay and QEMU remain pending. Use `sysstats`, `systest`, and `syscall 2 65 2 1` to test resource accounting and the bounded console effect. See [SYS22 design and acceptance criteria](sys22/README.md). No general userspace, raw ELF path, or strict authorization is added.

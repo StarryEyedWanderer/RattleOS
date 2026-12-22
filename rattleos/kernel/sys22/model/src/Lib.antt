@@ -1,0 +1,115 @@
+-- SYS22 exact byte model. Kernel syscall/return semantics are abstracted as
+-- a reply function preserving the request registers and stack. The privileged
+-- bridge observes the actual PCs, arguments, stack and final return separately.
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌, compare
+from native.Compare use is_eq
+from std.Bool use Bool, true, false
+from std.List use List, [], ◌∷◌
+from std.Option use Option, some, none
+from std.Path use ◌≡◌, refl
+from native.List use drop
+abbrev pub bytes : List ℕ
+bytes = 72 ∷ 137 ∷ 248 ∷ 72 ∷ 137 ∷ 247 ∷ 72 ∷ 137 ∷ 214 ∷ 73 ∷ 137 ∷ 192 ∷ 15 ∷ 5 ∷ 76 ∷ 137 ∷ 192 ∷ 15 ∷ 5 ∷ 195 ∷ []
+
+pub data Op : Type 0 where
+  nr : Op
+  arg0 : Op
+  arg1 : Op
+  save : Op
+  syscall : Op
+  reload : Op
+  ret : Op
+
+abbrev pub encoding : Op → List ℕ
+encoding nr = 72 ∷ 137 ∷ 248 ∷ []
+encoding arg0 = 72 ∷ 137 ∷ 247 ∷ []
+encoding arg1 = 72 ∷ 137 ∷ 214 ∷ []
+encoding save = 73 ∷ 137 ∷ 192 ∷ []
+encoding syscall = 15 ∷ 5 ∷ []
+encoding reload = 76 ∷ 137 ∷ 192 ∷ []
+encoding ret = 195 ∷ []
+abbrev pub ifb : {A : Type 0} → Bool → A → A → A
+ifb true x y = x
+ifb false x y = y
+abbrev pub prefix : List ℕ → List ℕ → Bool
+prefix [] _ = true
+prefix (_ ∷ _) [] = false
+prefix (x ∷ xs) (y ∷ ys) = ifb (is_eq (compare x y)) (prefix xs ys) false
+abbrev pub ops : List Op
+ops = nr ∷ arg0 ∷ arg1 ∷ save ∷ syscall ∷ reload ∷ ret ∷ []
+abbrev pub decode : List Op → List ℕ → Option Op
+decode [] _ = none
+decode (i ∷ rest) b = ifb (prefix (encoding i) b) (some i) (decode rest b)
+abbrev pub fetch : ℕ → Option Op
+fetch pc = decode ops (drop pc bytes)
+pub decode_0 : fetch 0 ≡ some nr
+decode_0 = refl
+pub decode_3 : fetch 3 ≡ some arg0
+decode_3 = refl
+pub decode_6 : fetch 6 ≡ some arg1
+decode_6 = refl
+pub decode_9 : fetch 9 ≡ some save
+decode_9 = refl
+pub decode_12 : fetch 12 ≡ some syscall
+decode_12 = refl
+pub decode_14 : fetch 14 ≡ some reload
+decode_14 = refl
+pub decode_19 : fetch 19 ≡ some ret
+decode_19 = refl
+pub decode_17 : fetch 17 ≡ some syscall
+decode_17 = refl
+
+pub record Request : Type 0 where
+  pub callno : ℕ
+  pub arg_a : ℕ
+  pub arg_b : ℕ
+  pub continuation : ℕ
+abbrev pub request : ℕ → ℕ → ℕ → ℕ → Request
+request n a b pc = record {callno = n; arg_a = a; arg_b = b; continuation = pc}
+
+pub record State : Type 0 where
+  pub pc : ℕ
+  pub rax : ℕ
+  pub rdi : ℕ
+  pub rsi : ℕ
+  pub rdx : ℕ
+  pub r8 : ℕ
+  pub calls : List Request
+  pub count : ℕ
+  pub ticks : ℕ
+  pub reads : ℕ
+  pub writes : ℕ
+
+abbrev pub initial : ℕ → ℕ → ℕ → State
+initial n a b = record {pc = 0; rax = 0; rdi = n; rsi = a; rdx = b; r8 = 0; calls = []; count = 0; ticks = 0; reads = 0; writes = 0}
+
+pub data Action : Type 0 where
+  more : State → Action
+  done : State → Action
+  invalid : Action
+
+-- Replies x/y are arbitrary, not assumed equal or successful. The kernel may
+-- return either success or a specified error; the shim must return the second.
+abbrev pub reply : ℕ → ℕ → ℕ → ℕ
+reply zero x y = x
+reply (suc _) x y = y
+abbrev pub execute : ℕ → ℕ → Op → State → Action
+execute x y nr s = more (record {pc = s.pc + 3; rax = s.rdi; rdi = s.rdi; rsi = s.rsi; rdx = s.rdx; r8 = s.r8; calls = s.calls; count = s.count; ticks = s.ticks + 1; reads = s.reads; writes = s.writes})
+execute x y arg0 s = more (record {pc = s.pc + 3; rax = s.rax; rdi = s.rsi; rsi = s.rsi; rdx = s.rdx; r8 = s.r8; calls = s.calls; count = s.count; ticks = s.ticks + 1; reads = s.reads; writes = s.writes})
+execute x y arg1 s = more (record {pc = s.pc + 3; rax = s.rax; rdi = s.rdi; rsi = s.rdx; rdx = s.rdx; r8 = s.r8; calls = s.calls; count = s.count; ticks = s.ticks + 1; reads = s.reads; writes = s.writes})
+execute x y save s = more (record {pc = s.pc + 3; rax = s.rax; rdi = s.rdi; rsi = s.rsi; rdx = s.rdx; r8 = s.rax; calls = s.calls; count = s.count; ticks = s.ticks + 1; reads = s.reads; writes = s.writes})
+execute x y syscall s = more (record {pc = s.pc + 2; rax = reply s.count x y; rdi = s.rdi; rsi = s.rsi; rdx = s.rdx; r8 = s.r8; calls = request s.rax s.rdi s.rsi (s.pc + 2) ∷ s.calls; count = s.count + 1; ticks = s.ticks + 1; reads = s.reads; writes = s.writes})
+execute x y reload s = more (record {pc = s.pc + 3; rax = s.r8; rdi = s.rdi; rsi = s.rsi; rdx = s.rdx; r8 = s.r8; calls = s.calls; count = s.count; ticks = s.ticks + 1; reads = s.reads; writes = s.writes})
+execute x y ret s = done (record {pc = s.pc + 1; rax = s.rax; rdi = s.rdi; rsi = s.rsi; rdx = s.rdx; r8 = s.r8; calls = s.calls; count = s.count; ticks = s.ticks + 1; reads = s.reads + 1; writes = s.writes})
+abbrev pub step : ℕ → ℕ → State → Action
+step x y s = elim (fetch s.pc) [ some op ↦ execute x y op s | none ↦ invalid ]
+abbrev pub run : ℕ → ℕ → ℕ → State → Action
+run zero _ _ _ = invalid
+run (suc fuel) x y s = elim (step x y s) [ more t ↦ run fuel x y t | done t ↦ done t | invalid ↦ invalid ]
+
+-- Reversed trace, exactly two calls at PCs 14/19, returns arbitrary second
+-- response. Eight user instructions, one existing return-slot read, zero writes.
+abbrev pub expected : ℕ → ℕ → ℕ → ℕ → State
+expected n a b y = record {pc = 20; rax = y; rdi = a; rsi = b; rdx = b; r8 = n; calls = request n a b 19 ∷ request n a b 14 ∷ []; count = 2; ticks = 8; reads = 1; writes = 0}
+pub shim_path : (n a b x y : ℕ) → run 8 x y (initial n a b) ≡ done (expected n a b y)
+shim_path n a b x y = refl

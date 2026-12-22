@@ -384,6 +384,7 @@ def main():
     profiles.add_argument("--trust19", action="store_true", help="Enable milestone 19 kernel trust foundation")
     profiles.add_argument("--storage20", action="store_true", help="Enable milestone 20 persistent storage profile")
     profiles.add_argument("--device21", action="store_true", help="Enable milestone 21 checked device capabilities")
+    profiles.add_argument("--sys22", action="store_true", help="Enable milestone 22 contract syscall ABI")
     a = parser.parse_args()
     threads = proof_threads()
     # Resolve auto once before creating sandboxes. Every fresh replay, including
@@ -393,7 +394,7 @@ def main():
     repo = a.repo.resolve()
     bwrap = "bwrap"
     for cmd in ("git", "bash", "gcc", "as", "ld", "objcopy", "nice", "bwrap", "timeout", "sha256sum",
-                *(("objdump","nm") if a.device21 else ()),
+                *(("objdump","nm") if (a.device21 or a.sys22) else ()),
                 *(("qemu-system-x86_64",) if a.run else ())):
         require(shutil.which(cmd), f"Missing host command: {cmd}")
     base.run(sys.executable, "-E", "-B", K.parent/"tests/check_repository.py")
@@ -401,7 +402,7 @@ def main():
     check_checkout(repo)
     outroot = K/"build"
     outroot.mkdir(exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="device21-kernel-" if a.device21 else "storage20-kernel-" if a.storage20 else "trust19-kernel-" if a.trust19 else "irq18-kernel-" if a.irq18 else "memory17-kernel-" if a.memory17 else "target16-kernel-" if a.target16 else "loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
+    work = Path(tempfile.mkdtemp(prefix="sys22-kernel-" if a.sys22 else "device21-kernel-" if a.device21 else "storage20-kernel-" if a.storage20 else "trust19-kernel-" if a.trust19 else "irq18-kernel-" if a.irq18 else "memory17-kernel-" if a.memory17 else "target16-kernel-" if a.target16 else "loader15-kernel-" if a.loader15 else "candidate-kernel-", dir=outroot))
     out = work/"out"
     out.mkdir()
     print(f"Candidate workspace: {work}", flush=True)
@@ -434,7 +435,12 @@ def main():
         base.py(exporter, "extract", out/(name+"-linux"), out/leaf)
         base.check_hash(out/leaf, base.CHECKS[leaf])
     generated = prepare_candidate_package(rpk, package, out)
-    if a.device21:
+    if a.sys22:
+        import sys_build
+        import storage_build
+        import target_build
+        sys_build.prepare(repo, tools, bwrap, work, out, evidence, prove, negative_proof, elf_leaf)
+    elif a.device21:
         import device_build
         import storage_build
         import target_build
@@ -470,28 +476,32 @@ def main():
         base.run(*box, f"/out/{name}")
         print(f"[PASS] {name}", flush=True)
     print("[PASS] 404096 resource transitions cross-checked", flush=True)
-    if a.loader15 or a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.loader15 or a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         base.run(*box, "/out/loader-test")
         print("[PASS] Loader transition native tests: 263475 vectors and six-phase sequence", flush=True)
-    if a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         base.run(*box, "/out/rfx-test")
         print("[PASS] RFX-2: 248832 ABI vectors; 204394 direct-object calls over two layouts", flush=True)
-    if a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         base.run(*box, "/out/memory17-test")
         print("[PASS] Memory17: 6561 ownership vectors, 257 flag vectors, 16785412 frame-pair vectors", flush=True)
-    if a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         base.run(*box, "/out/irq18-test")
         print("[PASS] IRQ18: 6018 grant vectors, 66560 debit vectors, 24960 route vectors, 4225 composed schedules", flush=True)
-    if a.trust19 or a.storage20 or a.device21:
+    if a.trust19 or a.storage20 or a.device21 or a.sys22:
         base.run(*box, "/out/trust19-test")
         print("[PASS] Trust19: 684134 page flag, 12582930 boot span, 2149433 record vectors; parser and allocator tests", flush=True)
-    if a.storage20 or a.device21:
+    if a.storage20 or a.device21 or a.sys22:
         base.run(*box, "/out/storage20-test")
         print("[PASS] Storage20: 66193 recover, 4513 sector, 134340 version vectors; 2052 interrupted-write prefixes and negative controls", flush=True)
-    if a.device21:
+    if a.device21 or a.sys22:
         base.run(*box, "/out/device21-test")
         base.run(*box, "/out/device21-ata-test")
         print("[PASS] Device21: 3671347 port, 353857 command, 17555 event vectors; 41000 mocked I/O wrappers, complete transfer/flush sequences, actual ATA adapter mock and timed-out poll", flush=True)
+    if a.sys22:
+        base.run(*box, "/out/sys22-test")
+        base.run(*box, "/out/sys22-frame-test")
+        print("[PASS] SYS22: 435872 policy vectors, 32768 adapter sequences, malformed frame and bounded UART failure controls", flush=True)
     check_logic(repo, work, out)
     for name, want in TOOL_HASHES.items():
         base.check_hash(tools/name, want)
@@ -502,12 +512,12 @@ def main():
               "toolchain_sha256": TOOL_HASHES,
               "logic_sha256": {n:base.digest(out/n) for n in ("logic.args","logic.hashes")},
               "artifacts_sha256": {p.name:base.digest(p) for p in sorted(out.iterdir()) if p.is_file()}}
-    if a.loader15 or a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.loader15 or a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         result["kernel_profile"] = "loader15-development-only"
         result["loader_proof"] = "passed; exact audited 34-byte leaf"
         result["kernel_negative_proofs"] = 4
         result["loader_native_vectors"] = 263475
-    if a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.target16 or a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         result["kernel_profile"] = "target16-development-only"
         result["kernel_negative_proofs"] = 5
         result["rfx_machine_model"] = "two exact layouts; original and alternate checked"
@@ -515,31 +525,37 @@ def main():
         result["rfx_abi_vectors"] = 248832
         result["rfx_native_calls"] = 204394
         result["rfx_grant"] = target_build.MINIMUM
-    if a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.memory17 or a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         result["kernel_profile"] = "memory17-development-only"
         result["kernel_negative_proofs"] = 8
         result["memory17_native_vectors"] = {"ownership": 6561, "flags": 257, "pairs": 4097**2+3}
         result["memory17_scope"] = "single CPU, fixed 3584-frame pool; source proof + exact bytes; hardware claims require boot"
-    if a.irq18 or a.trust19 or a.storage20 or a.device21:
+    if a.irq18 or a.trust19 or a.storage20 or a.device21 or a.sys22:
         result["kernel_profile"] = "irq18-development-only"
         result["kernel_negative_proofs"] = 11
         result["irq18_native_vectors"] = {"grant":6018,"debit":66560,"route":24960,"schedules":4225}
         result["irq18_scope"] = "single CPU; finite serviced PIT-tick grants and observed interrupt classification, not wall time/hardware proof"
-    if a.trust19 or a.storage20 or a.device21:
+    if a.trust19 or a.storage20 or a.device21 or a.sys22:
         result["kernel_profile"] = "trust19-development-only"
         result["kernel_negative_proofs"] = 14
         result["trust19_native_vectors"] = {"flags": 11**3*514, "spans": 2097154*6+6, "records": 129**3+14**3}
         result["trust19_scope"] = "early kernel RX/RO-NX/RW-NX, boot bounds, exact policy leaves; partial trust inventory, not whole-kernel proof"
-    if a.storage20 or a.device21:
+    if a.storage20 or a.device21 or a.sys22:
         result["kernel_profile"] = "storage20-development-only"
         result["kernel_negative_proofs"] = 17
         result["storage20_native_vectors"] = {"recover":257**2+12**2,"sector":257*17+12**2,"version":257*4*129+12**3,"crash_prefixes":4*513}
         result["storage20_scope"] = "one dedicated PIIX IDE disk; proved scalar policy and bounded native crash-model tests, conditional on isolated sector writes and flush; hardware proof pending"
-    if a.device21:
+    if a.device21 or a.sys22:
         result["kernel_profile"] = "device21-development-only"
         result["kernel_negative_proofs"] = 20
         result["device21_native_vectors"] = {"ports":8*65536*7+11**3,"commands":4*4*256*66+17**4,"events":7*258*7+17**3,"mock_wrappers":8*1025*5}
         result["device21_scope"] = "explicit kernel call-site port capability, direction and width; bounded ATA phases and poll counts; no device/CPU/model or arbitrary entry proof"
+    if a.sys22:
+        result["kernel_profile"] = "sys22-development-only"
+        result["kernel_negative_proofs"] = 24
+        result["sys22_policy_vectors"] = 435872
+        result["sys22_adapter_sequences"] = 32768
+        result["sys22_model"] = {"declarations":27,"dependencies":46,"negative_models":2,"scope":"exact shim path with abstract syscall replies"}
     def record():
         out.joinpath("evidence.json").write_text(json.dumps(result, indent=2)+"\n")
     out.joinpath("kernel.sha256").write_text(base.digest(out/"kernel.elf")+"\n")
@@ -548,7 +564,7 @@ def main():
     print("No production authorization; old build and policy unchanged.", flush=True)
     if a.run:
         print("Starting offline QEMU candidate kernel. Use poweroff to exit.", flush=True)
-        if a.storage20 or a.device21:
+        if a.storage20 or a.device21 or a.sys22:
             storage_build.qemu(out/"kernel.elf")
         else:
             base.qemu(out/"kernel.elf")
@@ -569,6 +585,8 @@ def main():
             print("[PASS] Milestone 20 persistent storage boot and shutdown conformance", flush=True)
         if a.device21:
             print("[PASS] Milestone 21 device boundary boot and shutdown conformance", flush=True)
+        if a.sys22:
+            print("[PASS] Milestone 22 contract syscall boot and shutdown conformance", flush=True)
 
 
 if __name__ == "__main__":

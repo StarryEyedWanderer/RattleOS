@@ -1,0 +1,96 @@
+// Admission: query-only or query + console, exactly 1 or 2 call credits.
+#[inline(never)]
+#[total]
+pub fn grant(cap: u32, credits: u32) -> u32
+    ensures binary {result ≤ 1}
+    ensures sound {(result ≡ 1) → ((cap ≡ 1) ⊎ (cap ≡ 2)) × (0 < credits) × (credits ≤ 2)}
+    ensures complete {(((cap ≡ 1) ⊎ (cap ≡ 2)) × (0 < credits) × (credits ≤ 2)) → result ≡ 1}
+{
+    if cap != 1 && cap != 2 { return 0; }
+    if credits == 0 || credits > 2 { return 0; }
+    1
+}
+
+// Full-width syscall selector and scalar arguments. Action 6 is the only
+// external effect. Every positive-credit attempt, including denials, is debited
+// by IRQ18's total budget rule by the trusted adapter.
+#[inline(never)]
+#[total]
+pub fn route(cap: u32, left: u32, nr: u64, arg: u64, extra: u64) -> u32
+    ensures range {result ≤ 7}
+    ensures valid {(0 < result) → ((cap ≡ 1) ⊎ (cap ≡ 2)) × (left ≤ 2)}
+    ensures no_credit {(((cap ≡ 1) ⊎ (cap ≡ 2)) × (left ≡ 0)) → result ≡ 1}
+    ensures charged {(1 < result) → (0 < left)}
+    ensures unknown {(result ≡ 2) → (¬ (nr ≡ 1)) × (¬ (nr ≡ 2)) × (¬ (nr ≡ 3))}
+    ensures denied {(result ≡ 4) → (nr ≡ 2) × (cap ≡ 1)}
+    ensures version {(result ≡ 5) → (nr ≡ 1) × (arg ≡ 0) × (extra ≡ 0)}
+    ensures emit {(result ≡ 6) → (nr ≡ 2) × (cap ≡ 2) × (32 ≤ arg) × (arg ≤ 126) × (extra ≡ 0)}
+    ensures balance {(result ≡ 7) → (nr ≡ 3) × (arg ≡ 0) × (extra ≡ 0)}
+    ensures admit_unknown {(((cap ≡ 1) ⊎ (cap ≡ 2)) × (0 < left) × (left ≤ 2) × (¬ (nr ≡ 1)) × (¬ (nr ≡ 2)) × (¬ (nr ≡ 3))) → result ≡ 2}
+    ensures admit_denial {((cap ≡ 1) × (0 < left) × (left ≤ 2) × (nr ≡ 2)) → result ≡ 4}
+    ensures admit_version {(((cap ≡ 1) ⊎ (cap ≡ 2)) × (0 < left) × (left ≤ 2) × (nr ≡ 1) × (arg ≡ 0) × (extra ≡ 0)) → result ≡ 5}
+    ensures admit_balance {(((cap ≡ 1) ⊎ (cap ≡ 2)) × (0 < left) × (left ≤ 2) × (nr ≡ 3) × (arg ≡ 0) × (extra ≡ 0)) → result ≡ 7}
+    ensures bad_argument {(((cap ≡ 1) ⊎ (cap ≡ 2)) × (0 < left) × (left ≤ 2) × ((((nr ≡ 1) ⊎ (nr ≡ 3)) × ((¬ (arg ≡ 0)) ⊎ (¬ (extra ≡ 0)))) ⊎ ((nr ≡ 2) × (cap ≡ 2) × ((arg < 32) ⊎ (126 < arg) ⊎ (¬ (extra ≡ 0)))))) → result ≡ 3}
+    ensures admit_emit {((cap ≡ 2) × (0 < left) × (left ≤ 2) × (nr ≡ 2) × (32 ≤ arg) × (arg ≤ 126) × (extra ≡ 0)) → result ≡ 6}
+{
+    if cap != 1 && cap != 2 { return 0; }
+    if left > 2 { return 0; }
+    if left == 0 { return 1; }
+    if nr == 2 {
+        if cap == 1 { return 4; }
+        if arg < 32 || arg > 126 || extra != 0 { return 3; }
+        return 6;
+    }
+    if nr == 1 || nr == 3 {
+        if arg != 0 || extra != 0 { return 3; }
+        if nr == 1 { return 5; }
+        return 7;
+    }
+    2
+}
+
+// Response encoding, with a separate optional I/O failure action 8.
+#[inline(never)]
+#[total]
+pub fn reply(action: u32, after: u32) -> u64
+    ensures exhausted {(action ≡ 1) → result ≡ 18446744073709551615}
+    ensures unknown {(action ≡ 2) → result ≡ 18446744073709551614}
+    ensures argument {(action ≡ 3) → result ≡ 18446744073709551613}
+    ensures denied {(action ≡ 4) → result ≡ 18446744073709551612}
+    ensures version {(action ≡ 5) → result ≡ 65536}
+    ensures emitted {(action ≡ 6) → result ≡ 1}
+    ensures budget {((action ≡ 7) × (after ≤ 1)) → result ≡ after}
+    ensures failure {(action ≡ 8) → result ≡ 18446744073709551611}
+    ensures effect_result {(result ≡ 65536) → action ≡ 5}
+{
+    if action == 1 { return 18446744073709551615; }
+    if action == 2 { return 18446744073709551614; }
+    if action == 3 { return 18446744073709551613; }
+    if action == 4 { return 18446744073709551612; }
+    if action == 5 { return 65536; }
+    if action == 6 { return 1; }
+    if action == 7 && after <= 1 { return after as u64; }
+    if action == 8 { return 18446744073709551611; }
+    18446744073709551610
+}
+
+// Exact continuation PCs for the two-call shim, measured from USER_BASE.
+#[inline(never)]
+#[total]
+pub fn trace(seen: u32, offset: u64) -> u32
+    ensures range {result ≤ 2}
+    ensures sound {(0 < result) → (((result ≡ 1) × (seen ≡ 0) × (offset ≡ 14)) ⊎ ((result ≡ 2) × (seen ≡ 1) × (offset ≡ 19)))}
+    ensures first {((seen ≡ 0) × (offset ≡ 14)) → result ≡ 1}
+    ensures second {((seen ≡ 1) × (offset ≡ 19)) → result ≡ 2}
+{
+    if seen == 0 && offset == 14 { return 1; }
+    if seen == 1 && offset == 19 { return 2; }
+    0
+}
+fn main() -> u8 {
+    if grant(1,2)!=1 {return 1;}
+    if route(2,2,2,65,0)!=6 {return 2;}
+    if reply(5,1)!=65536 {return 3;}
+    if trace(0,14)!=1 {return 4;}
+    0
+}

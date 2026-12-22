@@ -73,9 +73,7 @@ rejected all three deliberately false variants, and produced exact
   failure-exit instructions in the linked ELF. An injected raw I/O
   instruction is detected by the audit.
 
-Fresh pinned Open Rattle proof replay and actual QEMU conformance remain
-pending on the user's host; the build repeats the proofs and negative
-checks and refuses any changed leaf bytes.
+The user subsequently reported the milestone 21 guest boot and live conformance: ten port/capability/width denials, exact transfer/flush sequencing, repeat devtest (20 cumulative denials), idle phase and zero remaining words, records 1 and 2 persisted after reboot, record 3 committed, RFX result 80, repeated IRQ test and zero outstanding loader roles. Shutdown was not included in the transcript. The build repeats the proofs and negative checks and refuses any changed leaf bytes.
 
 The two pre-C emergency exits are explicit exceptions. The audit is a
 linear disassembly and exact-byte check, not a privileged control-flow

@@ -1,4 +1,4 @@
-.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run storage20-build storage20-run device21-build device21-run
+.PHONY: all build run check candidate-build candidate-run loader15-build loader15-run target16-build target16-run memory17-build memory17-run irq18-build irq18-run trust19-build trust19-run storage20-build storage20-run device21-build device21-run sys22-build sys22-run
 all: build
 build:
 	python3 -E -B tools/build.py
@@ -58,3 +58,9 @@ device21-build:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --device21
 device21-run:
 	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --device21 --run
+
+# Milestone 22: bounded contract syscall ABI; same dedicated persistent disk.
+sys22-build:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --sys22
+sys22-run:
+	python3 -E -B tools/candidate_build.py --repo "$(CANDIDATE_REPO)" --sys22 --run

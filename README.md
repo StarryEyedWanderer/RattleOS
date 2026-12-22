@@ -6,7 +6,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 
 | Project status | Target | Current focus |
 |---|---|---|
-| Research prototype | x86-64 / QEMU | Milestone 21 — checked device capability foundation; fresh candidate/QEMU conformance pending |
+| Research prototype | x86-64 / QEMU | Milestone 22 — contract syscall foundation; fresh candidate/QEMU conformance pending |
 
 > **Not production-ready.** The kernel as a whole is not formally verified. Current proofs cover specific components and restricted machine models. Do not install on physical hardware or run untrusted software in this lab.
 
@@ -20,6 +20,7 @@ RattleOS explores a fail-closed operating system in which programs must provide 
 - [Milestone 19 kernel trust foundation](rattleos/kernel/trust19/README.md)
 - [Milestone 20 persistent record store](rattleos/kernel/storage20/README.md)
 - [Milestone 21 checked device capabilities](rattleos/kernel/device21/README.md)
+- [Milestone 22 contract syscall ABI](rattleos/kernel/sys22/README.md)
 - [Reproduce the historical experiments](rattleos/README.md)
 - [Roadmap and acceptance criteria](rattleos/ROADMAP.md)
 - [Architecture and verification boundaries](rattleos/docs/ARCHITECTURE.md)
@@ -56,7 +57,8 @@ This is the intended system architecture. The development labs validate parts of
 | 17 | User-reported candidate replay and QEMU success; actual supervisor write-protection fault recovered twice, 3,584 split NX aliases, zero outstanding loader roles, repeated RFX tests and success-port shutdown |
 | 18 | User-reported candidate replay and QEMU success; actual PIT grants expired exactly, a deliberate ring-3 timeout reclaimed frames, repeat IRQ test and normal shutdown |
 | 19 | User-reported candidate replay and QEMU success; protected kernel regions and removed bootstrap aliases, repeated WP/NX probes (4/2), zero unexpected user faults, normal shutdown |
-| 20 | User-reported candidate replay and QEMU success; live IDE write/flush/readback, inactive-copy recovery, tombstone, out-of-range denial, repeated scratch test and clean shutdown; cross-boot read pending |
+| 20 | User-reported candidate replay and QEMU success; live IDE write/flush/readback, inactive-copy recovery, tombstone, out-of-range denial, repeated scratch test and clean shutdown; cross-boot read confirmed in milestone 21 |
+| 21 | User-reported QEMU live conformance; device cap/width/port denials, exact ATA phases, repeated tests, persistent records across boot; shutdown not shown |
 
 The milestone 14 model establishes a **21-instruction ceiling**, **16 extra stack bytes**, at most four modeled data reads and three writes for the composed fixture. The model covers a limited sequential instruction subset, under explicit assumptions. Test results, source-level proofs and whole-system guarantees are distinct; see [assurance details](rattleos/docs/ASSURANCE.md).
 
@@ -118,7 +120,7 @@ make -C rattleos/kernel trust19-run
 
 See the [kernel trust foundation](rattleos/kernel/trust19/README.md). The boot chain before sealing and privileged adapter remain trusted; this is not a whole-kernel proof.
 
-Milestone 20 adds a dedicated persistent disk with two-copy record recovery, bounded generation and sector contracts, tombstones, and disk flush/readback. Historical source proof, negative controls, native fault-injection and final kernel link passed locally; the user subsequently reported successful candidate replay, live IDE conformance, interactive commits and tombstones, repeated scratch tests and clean shutdown. A separate reboot read remains pending.
+Milestone 20 adds a dedicated persistent disk with two-copy record recovery, bounded generation and sector contracts, tombstones, and disk flush/readback. Historical source proof, negative controls, native fault-injection and final kernel link passed locally; the user subsequently reported successful candidate replay, live IDE conformance, interactive commits and tombstones, repeated scratch tests and clean shutdown. A separate reboot read was subsequently reported successful in milestone 21.
 
 ```bash
 make -C rattleos/kernel storage20-run
@@ -126,13 +128,21 @@ make -C rattleos/kernel storage20-run
 
 See the [storage contract and test instructions](rattleos/kernel/storage20/README.md). The new profile uses a dedicated 1 MiB lab disk, not real disks; it is not a general verified filesystem.
 
-Milestone 21 adds three total device-port and ATA protocol proofs, explicit call-site capabilities, bounded polling, and an exact linked I/O audit. Historical proof replay, native mocked-device and final-image checks passed; candidate replay and QEMU are pending.
+Milestone 21 adds three total device-port and ATA protocol proofs, explicit call-site capabilities, bounded polling, and an exact linked I/O audit. Historical proof replay, native mocked-device and final-image checks passed; live device conformance and cross-boot persistence were subsequently reported successful.
 
 ```bash
 make -C rattleos/kernel device21-run
 ```
 
 See the [device contract and test instructions](rattleos/kernel/device21/README.md). The profile reuses the RFS-20 lab disk. It is not a complete hardware or driver proof.
+
+Milestone 22 adds a bounded native syscall ABI for one exact machine-modeled userspace fixture, four total Rattle policies, explicit success/error codes, capability-gated console output and finite syscall credits. Historical proof and local native/link tests passed; fresh candidate and live QEMU verification remain pending.
+
+```sh
+make -C rattleos/kernel sys22-run
+```
+
+See [SYS22 contract and test instructions](rattleos/kernel/sys22/README.md). No arbitrary code or strict-mode authorization is added.
 
 ## Repository layout
 

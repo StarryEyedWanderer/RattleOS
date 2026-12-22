@@ -123,11 +123,11 @@ def audit_io(out,elf_leaf):
     (out/"device21-io-audit.json").write_text(json.dumps(report,indent=2)+"\n")
     print("[PASS] No raw port instructions in C; exactly five hardware adapter and two bootstrap exit sites; injected I/O detected",flush=True)
 
-def link_and_test_build(out,elf_leaf):
+def link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=()):
     for n,(code,sha) in LEAVES.items():base.check_hash(out/(n+".bin"),sha)
     base.run("as","--64",DEV/"leaves.S","-o","device21-leaves.o",cwd=out)
     base.run("as","--64",DEV/"raw.S","-o","device21-raw.o",cwd=out)
-    storage.link_and_test_build(out,elf_leaf,compose_fn=compose,extra_objects=("device21-leaves.o","device21-raw.o"))
+    storage.link_and_test_build(out,elf_leaf,compose_fn=compose_fn,extra_objects=("device21-leaves.o","device21-raw.o",*extra_objects))
     raw=(out/"kernel64.elf").read_bytes()
     for n,(code,sha) in LEAVES.items():elf_leaf(raw,"rattle_device_"+n,code)
     audit_io(out,elf_leaf)
@@ -136,7 +136,7 @@ def link_and_test_build(out,elf_leaf):
     base.run("gcc",*base.NATIVE_FLAGS,*base.INCLUDES,f"-I{K}",DEV/"tests/ata_mock.c",base.TESTS/"start.S",
              "device21-leaves.o","irq18-leaves.o","-o","device21-ata-test",cwd=out)
 
-def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+def prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
     storage.prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
     src=DEV/"proof"
     prove(base.sandbox_command(bwrap,tools,repo,src,out),out,"devicecore","device21")
@@ -155,9 +155,8 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
         require(hashlib.sha256(actual).hexdigest()==sha,"Device21 policy code changed")
         (out/(n+".bin")).write_bytes(actual)
     print("[PASS] Fresh proved device port, ATA command and transfer/flush decisions",flush=True)
-    link_and_test_build(out,elf_leaf)
-    storage.trust.audit.write_ledger(out,tools,migration)
-    storage.write_contract(out)
+
+def write_contract(out):
     (out/"device21-contract.json").write_text(json.dumps({
         "profile":"device21-development-only","policy_leaf_sha256":{n:s for n,(_,s) in LEAVES.items()},
         "drivers":["COM1","8259 PIC","8254 PIT","primary master PIIX IDE","delay port","debug exit"],
@@ -166,3 +165,11 @@ def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
         "assumptions":["trusted C call-site capability and state observations","trusted raw assembly and CPU/device semantics",
                        "pre-C fail exit remains outside Rattle port gate","no DMA/MMIO/SMP or general hardware protocol proof"],
         "authorization":"development only; no userspace port I/O or package authorization"},indent=2)+"\n")
+
+
+def prepare(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf):
+    prepare_evidence(repo,tools,bwrap,work,out,migration,prove,negative_proof,elf_leaf)
+    link_and_test_build(out,elf_leaf)
+    storage.trust.audit.write_ledger(out,tools,migration)
+    storage.write_contract(out)
+    write_contract(out)
