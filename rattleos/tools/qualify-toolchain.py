@@ -19,7 +19,7 @@ import tarfile
 import tempfile
 
 UPSTREAM = "https://github.com/openrattleorg/rattle.git"
-REVISION = "ee747957dc45cf5ed9d8c9a964992a070a7ed62d"
+REVISION = "f9cd6f89d1423695806cc7320c71807d98fb471c"
 PREVIOUS = "4e520eef2f93859aea061e858b5d61e2b1b38e5c"
 BASELINE = "cb9d3eea4ca6169670a6cf8fbf6b0b4f0e3bbd3a"
 RUST_TOOLCHAIN = "nightly-2026-08-15"
@@ -29,7 +29,7 @@ OLD_HASHES = {
 }
 OLD_HEADER = "b742238308a7295c"
 OLD_PROFILE = "rcs1-resource-reference-linux-openrattle-dev-v1"
-PROFILE = "rcs1-resource-reference-linux-openrattle-rehearsal-ee747957"
+PROFILE = "rcs1-resource-reference-linux-openrattle-rehearsal-f9cd6f89"
 OS = Path(__file__).resolve().parents[2]
 # Retain the original directory name to reuse the existing Cargo cache.
 DEFAULT = Path.home() / "src/open-rattle-qualification-f463f468"
