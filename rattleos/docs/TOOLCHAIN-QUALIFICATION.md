@@ -12,11 +12,12 @@ user faults. This is the last known-good baseline for the restructuring.
 ## Selected upstream revision
 
 - Previous: [4e520eef2](https://github.com/openrattleorg/rattle/commit/4e520eef2f93859aea061e858b5d61e2b1b38e5c)
-- Candidate: [f463f468](https://github.com/openrattleorg/rattle/commit/f463f468d57094d497aeca632e2f3d28089918ef)
-- [Comparison](https://github.com/openrattleorg/rattle/compare/4e520eef2f93859aea061e858b5d61e2b1b38e5c...f463f468d57094d497aeca632e2f3d28089918ef): 1,560 commits ahead, 0 behind at selection.
+- Initial candidate: [f463f468](https://github.com/openrattleorg/rattle/commit/f463f468d57094d497aeca632e2f3d28089918ef), rejected at Stage 1 because the checked-in parser reference types lacked `BeforeBound`.
+- Replacement candidate: [ee747957](https://github.com/openrattleorg/rattle/commit/ee747957dc45cf5ed9d8c9a964992a070a7ed62d), the upstream fix for that exact failure (December 22).
+- [Comparison](https://github.com/openrattleorg/rattle/compare/4e520eef2f93859aea061e858b5d61e2b1b38e5c...ee747957dc45cf5ed9d8c9a964992a070a7ed62d): 1,656 commits ahead, 0 behind. The replacement is 96 commits beyond the first candidate.
 - RattleOS baseline: [cb9d3eea](https://github.com/StarryEyedWanderer/RattleOS/commit/cb9d3eea4ca6169670a6cf8fbf6b0b4f0e3bbd3a).
 
-The targeted source comparison found changes in compiler lowering, borrow
+The initial targeted source comparison through f463f468 found changes in compiler lowering, borrow
 checking, optimization, code generation, object and link implementation,
 prover, CLI, and AnTT's fast judge implementation. Windows host/target support
 is being developed, with judge memory-reservation changes and a separate Windows
@@ -24,7 +25,7 @@ bootstrap. The x86 model Git tree, Rattle logic Git tree, AnTT library Git tree,
 Linux library-declaration BUILD file, mount generator and Rust nightly pin
 are unchanged. The checked AnTT source trees contain vendored links: actual
 resolved dependency bytes must still pass the existing checks. This is a
-targeted comparison, not a complete audit of all 1,560 commits; the compare
+targeted comparison, not a complete audit of the initial or replacement revisions; the compare
 API's per-file list is capped, and the upstream compiler and checker remain
 part of the trust base.
 
@@ -34,7 +35,18 @@ is selected by an immutable SHA rather than moving main.
 
 ## Step 1 — Independent bootstrap
 
-On the Linux host (do not run inside RattleOS):
+On the Linux host (do not run inside RattleOS). If the initial candidate checkout already exists, update it to the fixed revision while retaining its Cargo cache. Do not discard local changes:
+
+```bash
+cd ~/src/open-rattle-qualification-f463f468
+git status --short
+# Proceed only if the status is clean.
+git fetch --no-tags origin ee747957dc45cf5ed9d8c9a964992a070a7ed62d
+git checkout --detach ee747957dc45cf5ed9d8c9a964992a070a7ed62d
+bash rattle/reference/mounts/generate.sh --check
+```
+
+Then run (fresh users can skip the existing-checkout commands):
 
 ```bash
 cd ~/src/RattleOS
@@ -44,8 +56,9 @@ systemd-inhibit --what=sleep --why="Qualifying Open Rattle" \
     python3 -E -B rattleos/tools/qualify-toolchain.py bootstrap
 ```
 
-This creates `~/src/open-rattle-qualification-f463f468` and checks out only the
-pinned candidate. It does not modify the currently qualified
+This creates or reuses `~/src/open-rattle-qualification-f463f468` (the directory
+name is retained for cache reuse) and checks out only the pinned candidate.
+The reference-mount consistency check runs before compiling AnTT. It does not modify the currently qualified
 `~/src/open-rattle-candidate`, the main RattleOS build or the guest disk. An
 existing candidate checkout is accepted only at the exact revision and origin,
 with no tracked changes or nonignored untracked files. Bootstrap starts from

@@ -19,7 +19,7 @@ import tarfile
 import tempfile
 
 UPSTREAM = "https://github.com/openrattleorg/rattle.git"
-REVISION = "f463f468d57094d497aeca632e2f3d28089918ef"
+REVISION = "ee747957dc45cf5ed9d8c9a964992a070a7ed62d"
 PREVIOUS = "4e520eef2f93859aea061e858b5d61e2b1b38e5c"
 BASELINE = "cb9d3eea4ca6169670a6cf8fbf6b0b4f0e3bbd3a"
 RUST_TOOLCHAIN = "nightly-2026-08-15"
@@ -29,8 +29,9 @@ OLD_HASHES = {
 }
 OLD_HEADER = "b742238308a7295c"
 OLD_PROFILE = "rcs1-resource-reference-linux-openrattle-dev-v1"
-PROFILE = "rcs1-resource-reference-linux-openrattle-rehearsal-f463f468"
+PROFILE = "rcs1-resource-reference-linux-openrattle-rehearsal-ee747957"
 OS = Path(__file__).resolve().parents[2]
+# Retain the original directory name to reuse the existing Cargo cache.
 DEFAULT = Path.home() / "src/open-rattle-qualification-f463f468"
 TOOLS = ("git", "python3", "sha256sum", "bash", "diff", "nice", "bwrap",
          "timeout", "gcc", "as", "ld", "objcopy", "objdump", "nm")
@@ -119,6 +120,9 @@ def bootstrap(repo):
     for name in (*TOOLS, "cargo", "rustup"):
         need(shutil.which(name), f"Missing host command: {name}")
     checkout(repo)
+    # Upstream fixed a stale reference-type copy in the selected revision.
+    # Detect any recurrence before spending time compiling AnTT.
+    run("bash", "reference/mounts/generate.sh", "--check", cwd=repo/"rattle")
     env = dict(os.environ)
     # Do not inherit host overrides that could switch to Windows, another x86
     # model, or a wrapper that runs outside the intended bootstrap.
